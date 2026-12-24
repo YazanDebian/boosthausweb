@@ -64,13 +64,13 @@ button{font:inherit;color:inherit}
 
 /* hero */
 .fab.off{opacity:0;pointer-events:none;transform:translateY(12px)}
-.hero{position:relative;overflow:hidden;background:#000;min-height:clamp(560px,86svh,820px);display:flex;align-items:center}
-.hero-bg{position:absolute;inset:0 0 0 auto;width:58%}
-.hero-bg video{width:100%;height:100%;object-fit:cover;object-position:50% 62%;display:block}
-.hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000 0,#000c 18%,#0000 48%),linear-gradient(0deg,#000 0,#0000 22%),linear-gradient(180deg,#000 0,#0000 18%)}
-.hero .wrap{position:relative;width:100%;padding-top:72px;padding-bottom:72px}
-.hero-txt{max-width:560px}
-h1{font-size:clamp(42px,6.4vw,78px);line-height:1;letter-spacing:-.035em;font-weight:800;margin:0 0 18px}
+.hero{position:relative;overflow:hidden;background:#000}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-areas:"txt media" "cta media";column-gap:40px;align-items:center;padding-top:56px;padding-bottom:56px}
+.hero-txt{grid-area:txt;align-self:end}
+.hero .cta{grid-area:cta;align-self:start}
+.hero-media{grid-area:media;aspect-ratio:1;background:#000}
+.hero-media video{width:100%;height:100%;object-fit:contain;display:block}
+h1{font-size:clamp(42px,6vw,76px);line-height:1;letter-spacing:-.035em;font-weight:800;margin:0 0 18px}
 h1 em{font-style:normal;color:var(--blue-t);display:block}
 .lead{color:#C9D0DA;font-size:19px;max-width:480px;margin:0 0 28px}
 .cta{display:flex;gap:12px;flex-wrap:wrap}
@@ -213,13 +213,10 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 @media(max-width:860px){
   .nav{display:none}
   .hdr .wrap{height:60px}.logo{width:148px}.hdr .btn{margin-left:auto}
-  .hero{align-items:stretch;min-height:calc(100svh - 64px)}
-  .hero-bg{width:100%}
-  .hero-bg video{object-position:50% 50%}
-  .hero-bg::after{background:linear-gradient(180deg,#000c 0,#0006 22%,#0000 38%,#0000 66%,#000b 84%,#000 100%)}
-  .hero .wrap{display:flex;padding-top:30px;padding-bottom:28px}
-  .hero-txt{display:flex;flex-direction:column;width:100%}
-  .hero-txt .cta{margin-top:auto}
+  .hero .wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"txt" "media" "cta";padding-top:20px;padding-bottom:24px;row-gap:0}
+  .hero-media{margin:-6px -16px 4px}
+  .hero h1{font-size:40px;margin-bottom:12px}
+  .hero .lead{margin-bottom:0;font-size:16px}
   .lead{font-size:16.5px}
   .trust{grid-template-columns:1fr 1fr}
   .grid{grid-template-columns:1fr 1fr;gap:12px}
@@ -269,15 +266,15 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 
 <main id="top">
   <section class="hero">
-    <div class="hero-bg"><video id="heroVid" autoplay muted loop playsinline preload="auto" poster="img/hero-poster.jpg" aria-hidden="true"><source src="img/hero.mp4" type="video/mp4"></video></div>
     <div class="wrap">
       <div class="hero-txt">
         <h1>Unlock what&rsquo;s <em>already there.</em></h1>
         <p class="lead">Bolt-on parts for BMW, VW and Mercedes, with BM3 and MHD tuning.</p>
-        <div class="cta">
-          <a class="btn pri" href="#shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Find parts for my car</a>
-          <a class="btn ghost wa-link" href="#" data-msg="Hi BOOSTHAUS, I want to upgrade my car. My car is: ">Talk to us on WhatsApp</a>
-        </div>
+      </div>
+      <div class="hero-media"><video id="heroVid" autoplay muted loop playsinline preload="auto" poster="img/hero-poster.jpg" width="1080" height="1080" aria-label="BMW engine bay showing BOOSTHAUS intake, blow-off valve, charge pipe and intercooler"><source src="img/hero.mp4" type="video/mp4"></video></div>
+      <div class="cta">
+        <a class="btn pri" href="#shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Find parts for my car</a>
+        <a class="btn ghost wa-link" href="#" data-msg="Hi BOOSTHAUS, I want to upgrade my car. My car is: ">Talk to us on WhatsApp</a>
       </div>
     </div>
   </section>
