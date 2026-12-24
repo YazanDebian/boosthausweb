@@ -58,6 +58,12 @@ button{font:inherit;color:inherit}
 .btn.pri:hover{background:var(--blue-h)}
 .btn.ghost{background:transparent;border-color:#ffffff33;color:#fff}
 .btn.ghost:hover{border-color:#ffffff73}
+/* hero buttons follow the callout labels in the video: dark navy, thin light-blue line */
+.hero .cta .btn.pri{background:#0A1020;border-color:#5C93FF73;color:#fff}
+.hero .cta .btn.pri svg{color:var(--blue-t)}
+.hero .cta .btn.pri:hover{background:#101A33;border-color:var(--blue-t)}
+.hero .cta .btn.ghost{border-color:#ffffff1f;color:#C9D0DA}
+.hero .cta .btn.ghost:hover{border-color:#ffffff52;color:#fff}
 .btn:active{transform:scale(.98)}
 .btn.sm{min-height:42px;padding:0 16px;font-size:14.5px}
 .hdr .btn{margin-left:8px}
@@ -216,7 +222,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
   .nav{display:none}
   .hdr .wrap{height:60px}.logo{width:148px}.hdr .btn{margin-left:auto}
   .hero .wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"txt" "media" "cta";padding-top:20px;padding-bottom:24px;row-gap:0}
-  .hero-media{margin:-6px 0 4px;max-width:none}
+  .hero-media{margin:8px 0 4px;max-width:none}
   .hero h1{font-size:40px;margin-bottom:12px}
   .hero .lead{margin-bottom:0;font-size:16px}
   .lead{font-size:16.5px}
@@ -273,7 +279,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
         <h1>Unlock what&rsquo;s <em>already there.</em></h1>
         <p class="lead">Bolt-on parts for BMW, VW and Mercedes, with BM3 and MHD tuning.</p>
       </div>
-      <div class="hero-media"><video id="heroVid" autoplay muted loop playsinline preload="auto" poster="img/hero-reveal-poster.jpg" width="1080" height="1080" aria-label="BMW engine bay showing BOOSTHAUS intake, blow-off valve, charge pipe and intercooler"><source src="img/hero-reveal.mp4" type="video/mp4"></video></div>
+      <div class="hero-media"><video id="heroVid" autoplay muted loop playsinline preload="auto" poster="img/hero-zoom-poster.jpg" width="1440" height="1440" aria-label="BMW engine bay showing BOOSTHAUS intake, blow-off valve, charge pipe and intercooler"><source src="img/hero-zoom.mp4" type="video/mp4"></video></div>
       <div class="cta">
         <a class="btn pri" href="#shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Find parts for my car</a>
         <a class="btn ghost wa-link" href="#" data-msg="Hi BOOSTHAUS, I want to upgrade my car. My car is: ">Talk to us on WhatsApp</a>
