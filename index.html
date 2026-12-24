@@ -65,8 +65,8 @@ button{font:inherit;color:inherit}
 /* hero */
 .fab.off{opacity:0;pointer-events:none;transform:translateY(12px)}
 .hero{position:relative;overflow:hidden;background:#000;min-height:clamp(560px,86svh,820px);display:flex;align-items:center}
-.hero-bg{position:absolute;inset:0 0 0 auto;width:64%}
-.hero-bg img{width:100%;height:100%;object-fit:cover;object-position:50% 55%}
+.hero-bg{position:absolute;inset:0 0 0 auto;width:58%}
+.hero-bg video{width:100%;height:100%;object-fit:cover;object-position:50% 62%;display:block}
 .hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000 0,#000c 18%,#0000 48%),linear-gradient(0deg,#000 0,#0000 22%),linear-gradient(180deg,#000 0,#0000 18%)}
 .hero .wrap{position:relative;width:100%;padding-top:72px;padding-bottom:72px}
 .hero-txt{max-width:560px}
@@ -213,11 +213,13 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 @media(max-width:860px){
   .nav{display:none}
   .hdr .wrap{height:60px}.logo{width:148px}.hdr .btn{margin-left:auto}
-  .hero{align-items:flex-end;min-height:calc(100svh - 64px)}
+  .hero{align-items:stretch;min-height:calc(100svh - 64px)}
   .hero-bg{width:100%}
-  .hero-bg img{object-position:50% 30%;height:72%}
-  .hero-bg::after{background:linear-gradient(180deg,#000 0,#0009 12%,#0000 28%,#0004 40%,#000e 58%,#000 76%)}
-  .hero .wrap{padding-top:36px;padding-bottom:36px}
+  .hero-bg video{object-position:50% 50%}
+  .hero-bg::after{background:linear-gradient(180deg,#000c 0,#0006 22%,#0000 38%,#0000 66%,#000b 84%,#000 100%)}
+  .hero .wrap{display:flex;padding-top:30px;padding-bottom:28px}
+  .hero-txt{display:flex;flex-direction:column;width:100%}
+  .hero-txt .cta{margin-top:auto}
   .lead{font-size:16.5px}
   .trust{grid-template-columns:1fr 1fr}
   .grid{grid-template-columns:1fr 1fr;gap:12px}
@@ -267,7 +269,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 
 <main id="top">
   <section class="hero">
-    <div class="hero-bg"><img src="img/12.jpg" alt="BOOSTHAUS cold air intake" width="960" height="720" fetchpriority="high"></div>
+    <div class="hero-bg"><video id="heroVid" autoplay muted loop playsinline preload="auto" poster="img/hero-poster.jpg" aria-hidden="true"><source src="img/hero.mp4" type="video/mp4"></video></div>
     <div class="wrap">
       <div class="hero-txt">
         <h1>Unlock what&rsquo;s <em>already there.</em></h1>
@@ -600,6 +602,8 @@ async function loadLive() {
   } catch (e) { /* app not reachable: keep catalogue prices */ }
 }
 chips(); draw(); packs(); loadLive();
+{ const v = document.getElementById("heroVid");
+  if (v && matchMedia("(prefers-reduced-motion: reduce)").matches) { v.removeAttribute("autoplay"); v.pause(); } }
 { const fab = document.querySelector(".fab"), hero = document.querySelector(".hero");
   if (fab && hero && "IntersectionObserver" in window) {
     const heroObs = new IntersectionObserver(([en]) => fab.classList.toggle("off", en.isIntersecting), { threshold: 0.15 });
