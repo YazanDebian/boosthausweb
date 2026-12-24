@@ -66,10 +66,12 @@ button{font:inherit;color:inherit}
 .fab.off{opacity:0;pointer-events:none;transform:translateY(12px)}
 .hero{position:relative;overflow:hidden;background:#000}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-areas:"txt media" "cta media";column-gap:40px;align-items:center;padding-top:56px;padding-bottom:56px}
+.hero-txt,.hero-media,.hero .cta{min-width:0;max-width:100%}
 .hero-txt{grid-area:txt;align-self:end}
+.hero .lead{overflow-wrap:break-word}
 .hero .cta{grid-area:cta;align-self:start}
 .hero-media{grid-area:media;aspect-ratio:1;background:#000}
-.hero-media video{width:100%;height:100%;object-fit:contain;display:block}
+.hero-media video{max-width:100%;width:100%;height:100%;object-fit:contain;display:block}
 h1{font-size:clamp(42px,6vw,76px);line-height:1;letter-spacing:-.035em;font-weight:800;margin:0 0 18px}
 h1 em{font-style:normal;color:var(--blue-t);display:block}
 .lead{color:#C9D0DA;font-size:19px;max-width:480px;margin:0 0 28px}
@@ -214,7 +216,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
   .nav{display:none}
   .hdr .wrap{height:60px}.logo{width:148px}.hdr .btn{margin-left:auto}
   .hero .wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"txt" "media" "cta";padding-top:20px;padding-bottom:24px;row-gap:0}
-  .hero-media{margin:-6px -16px 4px}
+  .hero-media{margin:-6px 0 4px;max-width:none}
   .hero h1{font-size:40px;margin-bottom:12px}
   .hero .lead{margin-bottom:0;font-size:16px}
   .lead{font-size:16.5px}
@@ -271,7 +273,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
         <h1>Unlock what&rsquo;s <em>already there.</em></h1>
         <p class="lead">Bolt-on parts for BMW, VW and Mercedes, with BM3 and MHD tuning.</p>
       </div>
-      <div class="hero-media"><video id="heroVid" autoplay muted loop playsinline preload="auto" poster="img/hero-poster.jpg" width="1080" height="1080" aria-label="BMW engine bay showing BOOSTHAUS intake, blow-off valve, charge pipe and intercooler"><source src="img/hero.mp4" type="video/mp4"></video></div>
+      <div class="hero-media"><video id="heroVid" autoplay muted loop playsinline preload="auto" poster="img/hero-reveal-poster.jpg" width="1080" height="1080" aria-label="BMW engine bay showing BOOSTHAUS intake, blow-off valve, charge pipe and intercooler"><source src="img/hero-reveal.mp4" type="video/mp4"></video></div>
       <div class="cta">
         <a class="btn pri" href="#shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Find parts for my car</a>
         <a class="btn ghost wa-link" href="#" data-msg="Hi BOOSTHAUS, I want to upgrade my car. My car is: ">Talk to us on WhatsApp</a>
