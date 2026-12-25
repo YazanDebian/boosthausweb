@@ -143,9 +143,10 @@ h2{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.035em;font-w
 .pc{position:relative}
 .pc .open{display:flex;flex-direction:column;flex:1;width:100%;text-align:left;border:0;padding:0;background:none;cursor:pointer}
 .pc .open:focus-visible{outline-offset:-3px}
-.pc .qa{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:12px;border:1px solid #5C93FF73;background:#0A1020d9;color:var(--blue-t);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s,transform .15s;touch-action:manipulation}
-.pc .qa svg{width:20px;height:20px}
-.pc .qa b{font-size:15px;font-weight:750;color:#fff}
+.pc .qa{position:absolute;top:7px;right:7px;width:32px;height:32px;border-radius:10px;border:1px solid #5C93FF73;background:#0A1020d9;color:var(--blue-t);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s,transform .15s;touch-action:manipulation}
+.pc .qa::after{content:"";position:absolute;inset:-7px}
+.pc .qa svg{width:16px;height:16px}
+.pc .qa b{font-size:13.5px;font-weight:750;color:#fff}
 .pc .qa.has{background:var(--blue);border-color:transparent}
 .pc .qa:active{transform:scale(.94)}
 .pc:hover{border-color:#33405a;transform:translateY(-2px)}
@@ -214,7 +215,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 .dlg .im{background:#000;aspect-ratio:4/3}
 .dlg .im img{width:100%;height:100%;object-fit:cover}
-.dlg .bd{padding:26px;display:flex;flex-direction:column;gap:12px}
+.dlg .bd{padding:26px 26px 0;display:flex;flex-direction:column;gap:12px}
 .dlg h3{margin:0;font-size:26px;line-height:1.15;font-weight:800;letter-spacing:-.03em}
 .dlg .fitl{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px;color:var(--mute);font-size:15px}
 .dlg .fitl li{display:flex;gap:9px}
@@ -227,9 +228,19 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 .dlg .fitl svg{width:17px;height:17px;color:var(--blue-t);flex:0 0 auto;margin-top:3px}
 .dlg .note{font-size:13.5px;color:var(--mute2);background:#ffffff08;border:1px solid var(--line2);border-radius:12px;padding:11px 13px}
 .dlg .row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:8px}
-.dlg .acts{display:flex;flex-direction:column;gap:10px}
+.dlg .acts{display:flex;gap:10px;position:sticky;bottom:0;margin:0 -26px;padding:14px 26px;background:var(--ink);border-top:1px solid var(--line2)}
+.dlg .acts .go{flex:1}
+.dlg .acts .mini{width:52px;padding:0;flex:0 0 auto}
+.dlg .acts .mini svg{width:22px;height:22px;color:var(--blue-t)}
+.abt{margin:0;color:var(--text);font-size:15.5px;line-height:1.5}
+.fx{display:flex;flex-direction:column;gap:12px;margin:2px 0 6px}
+.fx div{display:flex;gap:12px}
+.fx svg{width:21px;height:21px;color:var(--blue-t);flex:0 0 auto;margin-top:1px}
+.fx p{margin:0;color:var(--mute);font-size:14.5px;line-height:1.5}
+.fx b{display:block;color:#fff;font-weight:650;font-size:14.5px}
+.dlg .ask{color:var(--blue-t);font-weight:600;font-size:14.5px;text-underline-offset:4px;align-self:flex-start;padding:6px 0}
 .tools{position:sticky;top:12px;grid-column:1/-1;justify-self:end;margin:12px 12px -56px auto;width:max-content;display:flex;gap:8px;z-index:2}
-.x,.shr{height:44px;border-radius:12px;border:1px solid #ffffff26;background:rgba(0,0,0,.72);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.x,.shr{height:44px;border-radius:12px;border:1px solid #ffffff26;background:#07090D;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .x{width:44px}
 .shr{gap:8px;padding:0 14px;font-weight:650;font-size:14.5px}
 .shr svg{width:18px;height:18px;color:var(--blue-t)}
@@ -283,8 +294,8 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
   .sec{padding:56px 0}
   .dlg{display:block}
   .dlg .bd{padding:22px 20px 0}
-  .dlg .acts{flex-direction:row;position:sticky;bottom:0;margin:6px -20px 0;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:var(--ink);border-top:1px solid var(--line2)}
-  .dlg .acts .btn{padding:0 14px}.dlg .acts .go{flex:1}
+  .dlg .acts{position:sticky;bottom:0;margin:6px -20px 0;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:var(--ink);border-top:1px solid var(--line2)}
+  .dlg .acts .go{padding:0 14px}
   .band{padding:28px}
   .fab{display:flex;position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;width:58px;height:58px;border-radius:50%;background:#0A1020;border:1px solid #5C93FF73;align-items:center;justify-content:center;box-shadow:0 10px 30px #000c}
   .fab svg{width:25px;height:25px;color:var(--blue-t)}
@@ -379,7 +390,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
       <div class="sec-h"><div><h2 id="how-h">How to order</h2></div></div>
       <div class="steps">
         <div class="st"><b>Choose your part</b><p>Pick your car above, or search for the part you want.</p></div>
-        <div class="st"><b>Send your order</b><p>Add parts to your cart, then send the order on WhatsApp. The message is already written for you.</p></div>
+        <div class="st"><b>Send your order</b><p>Tap Order on WhatsApp, or add several parts to your cart and send them together. The message is already written for you.</p></div>
         <div class="st"><b>We confirm fitment</b><p>We check the part fits your exact car before anything is sent.</p></div>
         <div class="st"><b>Delivered to you</b><p>We deliver all over Lebanon. Tuning and installation on request.</p></div>
       </div>
@@ -479,6 +490,39 @@ const PARTS = [
   [29, "Hoses and filters", "Silicone hose, 63 mm", 15, ["Universal", "76 mm long, clamps included"], "silicone hose coupler 63 universal"],
   [30, "Hoses and filters", "Silicone elbow 45°, 63 mm", 15, ["Universal", "120 mm long, clamps included"], "silicone elbow hose 45 63 universal"]
 ];
+// what each part does: part number: [description, performance, sound]
+const INFO = {
+  1: ["Replaces the factory plastic charge pipe with a metal one, with a flange ready for a blow-off valve (valve not included).", "Holds higher boost without cracking or popping off, which the plastic pipe is known for. A must before a tune.", "With a blow-off valve fitted, you get a clear whoosh each time you lift off the throttle."],
+  2: ["A larger front intercooler with a bar and plate core, built to take repeated hard pulls.", "Keeps the air going into the engine cooler, so power stays steady pull after pull, even in summer heat.", "No real change. You may hear the turbos slightly more."],
+  3: ["A reinforced silicone coupler that joins the charge pipe to the throttle body.", "Seals the joint under boost, so no pressure is lost where old couplers slip or split.", "No change. It can stop the hiss of a boost leak."],
+  4: ["An open cone filter on a smooth metal pipe, with a heat shield to keep engine bay heat away.", "Lets the turbo breathe more freely for a sharper response. Works best together with a tune.", "Much more turbo spool on throttle and a louder rush of air when you lift off."],
+  5: ["A stainless steel downpipe with no catalytic converter, for N55 cars with an electronic wastegate.", "Frees the exhaust right after the turbo, so boost builds faster and a tune has more room to make power.", "Deeper and clearly louder, with more turbo sound and stronger pops on lift-off."],
+  6: ["A full metal charge pipe set with a silicone coupler and clamps, in place of the factory plastic.", "Holds boost safely on tuned cars and removes a common weak point of the N55.", "Little change. The turbo can sound slightly clearer."],
+  7: ["A larger front intercooler that fits in place of the factory one.", "Keeps intake air cooler, so the car holds its power on back-to-back pulls and in hot weather.", "No real change. You may hear the turbo slightly more."],
+  8: ["A stronger diverter valve with a metal body and piston. It works with your factory solenoid.", "Closes firmly and holds boost where the factory valve can leak, for a quicker response between gears.", "Close to stock. It sends the air back into the intake, so it is not a loud blow-off valve."],
+  9: ["A stainless steel downpipe with no catalytic converter and a flexible section to absorb engine movement.", "Less back pressure after the turbo means faster spool and more gain from a tune.", "A deeper, sportier four-cylinder tone, louder on throttle, with more turbo sound."],
+  10: ["A two-piece metal charge pipe with a silicone coupler, in place of the factory plastic.", "Stays sealed at higher boost, so a tuned B48 keeps its pressure and its response.", "Little change. The turbo can sound slightly clearer."],
+  11: ["A larger front cooler for the water circuit that cools the intake air on B48 and B58 engines.", "Brings intake temperatures down faster between pulls, so the engine keeps its power in the heat.", "No change in sound."],
+  12: ["A large cone filter on a 3.5 inch pipe, with a heat shield, for first generation B58 engines.", "More air with less restriction, for a sharper throttle and a strong base for a tune.", "Brings out the six-cylinder: loud spool on throttle and a big rush of air on lift-off."],
+  13: ["A 5 inch stainless steel downpipe with no catalytic converter and a flexible section.", "Opens up the exhaust right after the turbo for faster spool. One of the biggest gains on a tuned B58.", "Much deeper and louder, with a harder six-cylinder tone and more pops on lift-off."],
+  14: ["Aluminium charge pipes with a wrinkle black finish, coupler and clamps, for first generation B58 engines.", "Replaces plastic that can crack under boost, so a tuned car keeps its pressure and reliability.", "Little change. The turbo can sound slightly clearer."],
+  15: ["A large cone filter on a 4 inch pipe, with a heat shield, for second generation B58 engines.", "Feeds the turbo with less restriction, for a quicker response and more room for a tune.", "Strong turbo spool and a loud rush of air when you lift off."],
+  16: ["A cone filter in a closed-side heat shield, with a smooth metal pipe to the turbo.", "Keeps hot engine bay air away from the filter, for steadier response in traffic and summer heat.", "Clear turbo spool and lift-off sound, slightly softer than a fully open filter."],
+  17: ["A long cone filter in a vented heat shield, with a smooth metal pipe to the turbo.", "The vents let in extra air, for a more eager throttle than the factory airbox.", "More open and louder: clear spool on throttle and a sharp whoosh on lift-off."],
+  18: ["A stronger diverter valve with a metal body and piston, made for the N20. It works with your factory solenoid.", "Holds boost where the factory valve can leak, so the car picks up again faster after each shift.", "Close to stock. It sends the air back into the intake, so it is not a loud blow-off valve."],
+  19: ["A twin intake kit: two cone filters, two pipes and two heat shields, one side for each turbo.", "Both turbos breathe more freely, for a sharper throttle and a better base for a tune.", "Brings the twin turbos into the cabin, with loud spool and a double rush of air on lift-off."],
+  20: ["A stronger diverter valve with a metal body and piston. It works with your factory solenoid.", "Seals better than the factory valve at higher boost, for quicker response between gears.", "Close to stock. It sends the air back into the intake, so it is not a loud blow-off valve."],
+  21: ["A full intake with cone filter, metal pipework and heat shield, for the EA113 2.0 TFSI.", "Replaces the restrictive factory airbox, for freer breathing and a livelier top end.", "Classic GTI turbo sound: clear spool and a whoosh each time you lift."],
+  22: ["A 3.5 inch intake with a large cone filter and heat shield, for the EA888 Gen 3.", "Less restriction before the turbo, for a sharper throttle and more room for a tune.", "Loud spool from low revs and a strong rush of air on lift-off."],
+  23: ["A stronger diverter valve with a metal body and piston. It works with your factory solenoid.", "Fixes the boost loss of a worn factory valve and holds pressure better on tuned cars.", "Close to stock. It sends the air back into the intake, so it is not a loud blow-off valve."],
+  24: ["A universal cone filter with a clamp, for custom intakes or to replace a tired filter.", "Good airflow in a small size. Keep it away from engine heat for the best result.", "Noticeably more intake and turbo sound than a closed airbox."],
+  25: ["A reinforced silicone reducer to join a 63 mm pipe to a 76 mm pipe.", "A smooth step between sizes that stays sealed under boost.", "No change in sound."],
+  26: ["A reinforced silicone reducer to join a 63 mm pipe to a 70 mm pipe.", "A smooth step between sizes that stays sealed under boost.", "No change in sound."],
+  27: ["A straight reinforced silicone coupler for 85 mm pipes, a common size for large intakes.", "Holds a tight seal and absorbs engine movement better than hard plastic.", "No change in sound."],
+  28: ["A straight reinforced silicone coupler for 57 mm pipes, a common size on the turbo side.", "Keeps boost sealed and handles heat better than old rubber.", "No change in sound."],
+  29: ["A straight reinforced silicone coupler for 63 mm pipes, the usual size for intercooler piping.", "Keeps boost sealed and absorbs engine movement.", "No change in sound."],
+  30: ["A 45 degree silicone elbow for 63 mm pipes, for routing around tight corners.", "A smooth bend keeps the air moving and stays sealed under boost.", "No change in sound."]
+};
 // app part code for each part number above (links the website to your app)
 const CODES = ["bmw-n54-charge-pipe-with-tial-bov-flange-135i-33", "bmw-n54-intercooler-5-5-bar-and-plate", "bmw-n54-charge-pipe-tail-coupler-63-76-mm-with-c", "bmw-n55-cold-air-intake-f2x-f3x-m135i-m235i-335i", "bmw-n55-downpipe-ewg-catless-from-07-2013", "bmw-n55-charge-pipe-single-turbo-m135i-m235i-435", "bmw-n55-intercooler-evo-1-black-f20-to-f34", "bmw-n55-diverter-valve-t9356", "bmw-b48-downpipe-catless-f32-f33-f36-420i-430i", "bmw-b48-charge-pipe-f30-320i-330i", "bmw-b48-intercooler-tube-and-fin-f20-to-f36", "bmw-b58-gen-1-cold-air-intake-3-5-m140i-m240i-m3", "bmw-b58-gen-1-downpipe-5-catless-with-weld", "bmw-b58-gen-1-aluminium-charge-pipe-wrinkle-fini", "bmw-b58-gen-2-cold-air-intake-4-m340i-b58tu", "bmw-n20-cold-air-intake-3-5-kd4284", "bmw-n20-cold-air-intake-3-5-na-ai-4044", "bmw-n20-diverter-valve-t9357", "mercedes-c43-amg-air-intake-kit-c400-c450-c43-gl", "mercedes-c43-amg-diverter-valve-t9358-mercedes-f", "vw-golf-mk5-gti-intake-kit-2-75-2-0t-fsi-ea113-m", "vw-golf-mk7-gti-and-r-intake-kit-3-5-mk7-golf-gt", "vw-golf-mk7-gti-and-r-diverter-valve-t9351-vw-au", "hoses-and-filters-cone-filter-76-mm-5-black-5-re", "hoses-and-filters-reducer-63-76-mm-80-mm-long-wi", "hoses-and-filters-reducer-63-70-mm-76-mm-long-wi", "hoses-and-filters-straight-pipe-id-85-mm-80-mm-l", "hoses-and-filters-straight-pipe-id-57-mm-76-mm-l", "hoses-and-filters-straight-hose-id-63-mm-76-mm-l", "hoses-and-filters-elbow-45-id-63-mm-120-mm-long-"];
 
@@ -538,7 +582,9 @@ const qIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const plusIcon = svg('<path d="M12 5v14M5 12h14"/>'), minusIcon = svg('<path d="M5 12h14"/>'), xIcon = svg('<path d="M6 6l12 12M18 6 6 18"/>').replace("<svg", '<svg width="20" height="20"');
 const binIcon = svg('<path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13"/>'), shareIcon = svg('<path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v8h14v-8"/>');
+const gaugeIcon = svg('<path d="M4.5 18a9 9 0 1 1 15 0M12 14l4-5"/>'), soundIcon = svg('<path d="M4 9.5v5h3.5L12 18V6L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>');
 const cartIcon = svg('<path d="M3 4h2.2l2.3 11h10l2-8H6"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="16" cy="19.5" r="1.3"/>');
+const cartAdd = svg('<path d="M3 4h2.2l2.3 11h10l.8-3.2M6 7h5"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="16" cy="19.5" r="1.3"/><path d="M17.5 3v6M14.5 6h6"/>');
 const waIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.6 7.3L3 20.5l1.8-5.2A8.4 8.4 0 1 1 21 11.5z"/></svg>';
 document.querySelectorAll(".wa-link").forEach(a => { a.href = wa(a.dataset.msg || "Hi BOOSTHAUS"); a.target = "_blank"; a.rel = "noopener"; });
 
@@ -626,7 +672,9 @@ function openPart(no) {
     <div class="im"><img src="img/${pad(no)}.jpg" alt="${esc(p[1] + " " + p[2])}" width="960" height="720"></div>
     <div class="bd"><div class="eng" style="color:var(--blue-t);font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">${esc(p[1])}</div>
       <h3 id="d-name">${esc(p[2])}</h3>
+      ${INFO[no] ? `<p class="abt">${esc(INFO[no][0])}</p><div class="fx"><div>${gaugeIcon}<p><b>Performance</b>${esc(INFO[no][1])}</p></div><div>${soundIcon}<p><b>Sound</b>${esc(INFO[no][2])}</p></div></div>` : ""}
       <div class="fith">Fits</div><ul class="fitl">${p[4].map(f => f[0] === "?" ? `<li class="ask">${qIcon}<span>${esc(f.slice(1))} <em>Ask us to confirm</em></span></li>` : `<li>${check}<span>${esc(f)}</span></li>`).join("")}</ul>
+      <a class="ask" target="_blank" rel="noopener" href="${wa(`Hi BOOSTHAUS, does the ${p[1]} ${p[2]} fit my car? My car and year: ${car ? carName() : ""}`)}">Not sure? Ask us if it fits</a>
       ${p[6] ? `<div class="note">${esc(p[6])}</div>` : ""}
       <div class="row"><span class="price" id="d-price" style="font-size:26px">${money(priceOf(p))}</span><span class="status ${s}">${LABEL_LONG[s]}</span></div>
       <div class="warr">${check}<span>One-year warranty. Returns only if the part does not work.</span></div>
@@ -660,9 +708,11 @@ function quick(no) {
   return `<button class="qa${q ? " has" : ""}" type="button" data-add="${no}" aria-label="Add ${esc(p[1] + " " + p[2])} to cart${q ? ", " + q + " in cart" : ""}">${q ? `<b>${q}</b>` : plusIcon}</button>`;
 }
 function partActs(no) {
-  const p = byNo(no), q = CART[no];
-  return (q ? `<button class="btn pri go" type="button" data-cart>${cartIcon}View cart (${cartCount()})</button>` : `<button class="btn pri go" type="button" data-add="${no}">${cartIcon}Add to cart</button>`) +
-    `<a class="btn ghost" target="_blank" rel="noopener" href="${wa(`Hi BOOSTHAUS, does the ${p[1]} ${p[2]} fit my car? My car and year: ${car ? carName() : ""}`)}">Does it fit?</a>`;
+  const p = byNo(no), q = CART[no], name = esc(p[1] + " " + p[2]);
+  const msg = `Hi BOOSTHAUS, I want to order: ${p[1] === "Hoses and filters" ? "" : p[1] + " "}${p[2]} (${money(priceOf(p))}). My car and year: ${car ? carName() : ""}`;
+  return `<a class="btn pri go" target="_blank" rel="noopener" href="${wa(msg)}">${waIcon}Order on WhatsApp</a>` +
+    (q ? `<button class="btn pri mini cartb" type="button" data-cart aria-label="View cart, ${cartCount()} in cart">${cartIcon}<i>${cartCount()}</i></button>`
+       : `<button class="btn pri mini" type="button" data-add="${no}" aria-label="Add ${name} to cart">${cartAdd}</button>`);
 }
 function setQty(no, q) {
   if (q > 0) CART[no] = Math.min(99, q); else delete CART[no];
@@ -724,7 +774,7 @@ $("#cart").addEventListener("click", e => {
 });
 $("#dlg").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.add) { add(+b.dataset.add); $("#d-acts").innerHTML = partActs(+b.dataset.add); $("#d-acts button").focus({ preventScroll: true }); }
+  if (b.dataset.add) { add(+b.dataset.add); $("#d-acts").innerHTML = partActs(+b.dataset.add); $("#d-acts .mini").focus({ preventScroll: true }); }
   else if ("cart" in b.dataset) { $("#dlg").close(); openCart(); }
   else if (b.dataset.share) share(+b.dataset.share, b);
 });
