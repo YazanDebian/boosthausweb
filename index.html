@@ -140,6 +140,14 @@ h2{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.035em;font-w
 /* grid */
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .pc{display:flex;flex-direction:column;text-align:left;background:var(--card);border:1px solid var(--line2);border-radius:var(--r);overflow:hidden;cursor:pointer;padding:0;transition:border-color .2s,transform .2s}
+.pc{position:relative}
+.pc .open{display:flex;flex-direction:column;flex:1;width:100%;text-align:left;border:0;padding:0;background:none;cursor:pointer}
+.pc .open:focus-visible{outline-offset:-3px}
+.pc .qa{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:12px;border:1px solid #5C93FF73;background:#0A1020d9;color:var(--blue-t);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s,transform .15s;touch-action:manipulation}
+.pc .qa svg{width:20px;height:20px}
+.pc .qa b{font-size:15px;font-weight:750;color:#fff}
+.pc .qa.has{background:var(--blue);border-color:transparent}
+.pc .qa:active{transform:scale(.94)}
 .pc:hover{border-color:#33405a;transform:translateY(-2px)}
 .pc .im{aspect-ratio:4/3;background:#000;overflow:hidden}
 .pc .im img{width:100%;height:100%;object-fit:cover;transition:transform .35s}
@@ -220,8 +228,41 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 .dlg .note{font-size:13.5px;color:var(--mute2);background:#ffffff08;border:1px solid var(--line2);border-radius:12px;padding:11px 13px}
 .dlg .row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:8px}
 .dlg .acts{display:flex;flex-direction:column;gap:10px}
-.x{position:sticky;top:12px;grid-column:1/-1;justify-self:end;margin:12px 12px -56px 0;width:44px;height:44px;border-radius:12px;border:1px solid #ffffff26;background:rgba(0,0,0,.6);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2}
+.tools{position:sticky;top:12px;grid-column:1/-1;justify-self:end;margin:12px 12px -56px auto;width:max-content;display:flex;gap:8px;z-index:2}
+.x,.shr{height:44px;border-radius:12px;border:1px solid #ffffff26;background:rgba(0,0,0,.72);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.x{width:44px}
+.shr{gap:8px;padding:0 14px;font-weight:650;font-size:14.5px}
+.shr svg{width:18px;height:18px;color:var(--blue-t)}
 .x svg{width:20px;height:20px}
+
+/* cart */
+.cartb{position:relative}
+.cartb i{position:absolute;top:-7px;right:-7px;min-width:21px;height:21px;padding:0 6px;border-radius:11px;background:var(--blue);color:#fff;font:700 12px/21px var(--font);text-align:center}
+.cartb.bump{animation:bump .35s ease-out}
+@keyframes bump{40%{transform:scale(1.12)}}
+.dlg.cart{max-width:560px;grid-template-columns:minmax(0,1fr)}
+.cart .bd{padding-top:22px;gap:16px}
+.cart h3{padding-right:60px;min-height:34px}
+.ci{list-style:none;margin:0;padding:0}
+.ci li{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line2)}
+.ci li:first-child{padding-top:0}
+.ci img{width:72px;height:60px;object-fit:cover;border-radius:10px;background:#000;grid-row:1/3}
+.ci .n{font-weight:650;font-size:15px;line-height:1.3;grid-column:2/4}
+.ci .n span{display:block;color:var(--blue-t);font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;margin-bottom:2px}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:12px;width:max-content}
+.qty button{width:44px;height:42px;border:0;background:none;color:var(--blue-t);cursor:pointer;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+.qty svg{width:17px;height:17px}
+.qty b{min-width:20px;text-align:center;font-size:15px}
+.ci .p{font-weight:750;font-size:16px;text-align:right}
+.fld label{display:block;font-size:13.5px;font-weight:650;color:var(--mute);margin:0 0 6px 2px}
+.fld input{width:100%;height:50px;border-radius:12px;border:1px solid var(--line);background:var(--black);color:#fff;font:500 16px var(--font);padding:0 14px;outline:none}
+.fld input::placeholder{color:var(--mute2)}
+.fld input:focus{border-color:var(--blue-t)}
+.sum{display:flex;justify-content:space-between;align-items:baseline}
+.sum b{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.cart .hint{color:var(--mute);font-size:13.5px;margin:-8px 0 0}
+.cart .sent{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#0A1020;border:1px solid #5C93FF73;border-radius:12px;padding:10px 10px 10px 14px;font-size:14px;color:var(--mute)}
+.cart .none{text-align:center;color:var(--mute);padding:26px 0 30px}
 
 /* floating WhatsApp on phones */
 .fab{display:none}
@@ -229,7 +270,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 @media(max-width:1080px){.grid,.packs{grid-template-columns:repeat(3,1fr)}.steps{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:860px){
   .nav{display:none}
-  .hdr .wrap{height:60px}.logo{width:148px}.hdr .btn{margin-left:auto}
+  .hdr .wrap{height:60px}.logo{width:148px}.hdr .cartb{margin-left:auto}.hdr .wrap{gap:8px}.cart .acts .btn{flex:1}
   .hero .wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"txt" "media" "cta";padding-top:20px;padding-bottom:24px;row-gap:0}
   .hero-media{margin:8px 0 4px;max-width:none}
   .hero h1{font-size:40px;margin-bottom:12px}
@@ -241,7 +282,6 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
   .faq{grid-template-columns:1fr}
   .sec{padding:56px 0}
   .dlg{display:block}
-  .x{margin:12px 12px -56px auto}
   .dlg .bd{padding:22px 20px 0}
   .dlg .acts{flex-direction:row;position:sticky;bottom:0;margin:6px -20px 0;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:var(--ink);border-top:1px solid var(--line2)}
   .dlg .acts .btn{padding:0 14px}.dlg .acts .go{flex:1}
@@ -281,7 +321,8 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
       <a href="#how">How to order</a>
       <a href="#faq">Questions</a>
     </nav>
-    <a class="btn pri sm wa-link" href="#" data-msg="Hi BOOSTHAUS, I have a question about a part." aria-label="Order on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.6 7.3L3 20.5l1.8-5.2A8.4 8.4 0 1 1 21 11.5z"/></svg><span>Order on WhatsApp</span></a>
+    <button class="btn pri sm cartb" id="cartb" type="button" aria-label="Cart, empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.2l2.3 11h10l2-8H6"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="16" cy="19.5" r="1.3"/></svg><span>Cart</span><i id="cartn" hidden></i></button>
+    <a class="btn pri sm wa-link" href="#" data-msg="Hi BOOSTHAUS, I have a question about a part." aria-label="Message us on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.6 7.3L3 20.5l1.8-5.2A8.4 8.4 0 1 1 21 11.5z"/></svg><span>WhatsApp</span></a>
   </div>
 </header>
 
@@ -338,7 +379,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
       <div class="sec-h"><div><h2 id="how-h">How to order</h2></div></div>
       <div class="steps">
         <div class="st"><b>Choose your part</b><p>Pick your car above, or search for the part you want.</p></div>
-        <div class="st"><b>Send it on WhatsApp</b><p>Tap Order on WhatsApp. The part is already in the message; add your car and year.</p></div>
+        <div class="st"><b>Send your order</b><p>Add parts to your cart, then send the order on WhatsApp. The message is already written for you.</p></div>
         <div class="st"><b>We confirm fitment</b><p>We check the part fits your exact car before anything is sent.</p></div>
         <div class="st"><b>Delivered to you</b><p>We deliver all over Lebanon. Tuning and installation on request.</p></div>
       </div>
@@ -392,6 +433,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 <a class="fab wa-link" href="#" data-msg="Hi BOOSTHAUS, I have a question about a part." aria-label="Message us on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.6 7.3L3 20.5l1.8-5.2A8.4 8.4 0 1 1 21 11.5z"/></svg></a>
 
 <dialog id="dlg" aria-labelledby="d-name"></dialog>
+<dialog id="cart" aria-labelledby="c-name"></dialog>
 
 <script>
 /* ============ EDIT HERE ============
@@ -493,6 +535,10 @@ const byNo = n => PARTS.find(p => p[0] === n);
 const wa = msg => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
 const check = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 const qIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6M12 17h.01"/></svg>';
+const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const plusIcon = svg('<path d="M12 5v14M5 12h14"/>'), minusIcon = svg('<path d="M5 12h14"/>'), xIcon = svg('<path d="M6 6l12 12M18 6 6 18"/>').replace("<svg", '<svg width="20" height="20"');
+const binIcon = svg('<path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13"/>'), shareIcon = svg('<path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v8h14v-8"/>');
+const cartIcon = svg('<path d="M3 4h2.2l2.3 11h10l2-8H6"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="16" cy="19.5" r="1.3"/>');
 const waIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.6 7.3L3 20.5l1.8-5.2A8.4 8.4 0 1 1 21 11.5z"/></svg>';
 document.querySelectorAll(".wa-link").forEach(a => { a.href = wa(a.dataset.msg || "Hi BOOSTHAUS"); a.target = "_blank"; a.rel = "noopener"; });
 
@@ -517,10 +563,10 @@ function match(p) {
 }
 function card(p) {
   const s = stock(p[0]);
-  return `<button class="pc" type="button" data-no="${p[0]}" aria-label="${esc(p[1] + " " + p[2] + ", " + money(priceOf(p)))}">
+  return `<div class="pc" data-no="${p[0]}"><button class="open" type="button" aria-label="${esc(p[1] + " " + p[2] + ", " + money(priceOf(p)))}">
     <div class="im"><img src="img/${pad(p[0])}-s.jpg" alt="" width="480" height="360" loading="lazy" decoding="async"></div>
     <div class="bd"><div class="eng">${esc(p[1])}</div><div class="nm">${esc(p[2])}</div><div class="fit">${esc(p[4][0].replace(/^\?/, ""))}${p[4].length > 1 ? ` <span class="more">+${p[4].length - 1} more</span>` : ""}</div>${car && fitsCar(p) === 1 ? `<div class="askc">Ask us to confirm it fits your car</div>` : ""}
-    <div class="ft"><span class="price">${money(priceOf(p))}</span><span class="status ${s}">${LABEL[s]}</span></div></div></button>`;
+    <div class="ft"><span class="price">${money(priceOf(p))}</span><span class="status ${s}">${LABEL[s]}</span></div></div></button>${quick(p[0])}</div>`;
 }
 function draw(fresh) { paint(); if (fresh) reveal("#grid .pc"); }
 function paint() {
@@ -575,27 +621,128 @@ function packs() {
 }
 function openPart(no) {
   const p = byNo(no), s = stock(no), d = $("#dlg");
-  const msg = `Hi BOOSTHAUS, I want to order: ${p[1]} ${p[2]} (${money(priceOf(p))}). My car and year: ${car ? carName() : ""}`;
   d.innerHTML = `<div class="dlg" role="document" tabindex="-1" autofocus>
-    <button class="x" type="button" aria-label="Close" onclick="document.getElementById('dlg').close()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="tools"><button class="shr" type="button" data-share="${no}">${shareIcon}<span>Share</span></button><button class="x" type="button" data-close aria-label="Close">${xIcon}</button></div>
     <div class="im"><img src="img/${pad(no)}.jpg" alt="${esc(p[1] + " " + p[2])}" width="960" height="720"></div>
     <div class="bd"><div class="eng" style="color:var(--blue-t);font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">${esc(p[1])}</div>
       <h3 id="d-name">${esc(p[2])}</h3>
       <div class="fith">Fits</div><ul class="fitl">${p[4].map(f => f[0] === "?" ? `<li class="ask">${qIcon}<span>${esc(f.slice(1))} <em>Ask us to confirm</em></span></li>` : `<li>${check}<span>${esc(f)}</span></li>`).join("")}</ul>
       ${p[6] ? `<div class="note">${esc(p[6])}</div>` : ""}
-      <div class="row"><span class="price" style="font-size:26px">${money(priceOf(p))}</span><span class="status ${s}">${LABEL_LONG[s]}</span></div>
+      <div class="row"><span class="price" id="d-price" style="font-size:26px">${money(priceOf(p))}</span><span class="status ${s}">${LABEL_LONG[s]}</span></div>
       <div class="warr">${check}<span>One-year warranty. Returns only if the part does not work.</span></div>
-      <div class="acts"><a class="btn pri go" target="_blank" rel="noopener" href="${wa(msg)}">${waIcon}Order on WhatsApp</a>
-      <a class="btn ghost" target="_blank" rel="noopener" href="${wa(`Hi BOOSTHAUS, does the ${p[1]} ${p[2]} fit my car? My car and year: `)}">Does it fit?</a></div></div></div>`;
-  // hold the page still behind the open part, and come back to the same spot on close
-  if (!d.open) { lockY = scrollY; document.body.style.top = -lockY + "px"; document.body.classList.add("lock"); d.showModal(); }
+      <div class="acts" id="d-acts">${partActs(no)}</div></div></div>`;
+  show(d);
 }
+
+/* ---------- panels: hold the page still behind them, and come back to the same spot on close */
 let lockY = 0;
-$("#dlg").addEventListener("close", () => {
-  document.body.classList.remove("lock"); document.body.style.top = "";
-  scrollTo({ top: lockY, behavior: "instant" });
+function show(d) {
+  if (!document.body.classList.contains("lock")) { lockY = scrollY; document.body.style.top = -lockY + "px"; document.body.classList.add("lock"); }
+  if (!d.open) d.showModal();
+}
+document.querySelectorAll("dialog").forEach(d => {
+  d.addEventListener("close", () => {
+    if (document.querySelector("dialog[open]")) return;
+    document.body.classList.remove("lock"); document.body.style.top = "";
+    scrollTo({ top: lockY, behavior: "instant" });
+  });
+  d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-close]")) d.close(); });
 });
-$("#grid").addEventListener("click", e => { const b = e.target.closest(".pc"); if (b) openPart(+b.dataset.no); });
+
+/* ---------- cart: kept on the visitor's phone, sent to you as one WhatsApp message */
+let CART = {}, sent = false; // { part number: quantity }
+try { const c = JSON.parse(localStorage.getItem("bh_cart") || "{}"); for (const k in c) if (byNo(+k) && c[k] > 0) CART[k] = Math.min(99, Math.floor(c[k])) || 1; } catch (e) {}
+const items = () => Object.keys(CART).map(k => [byNo(+k), CART[k]]);
+const cartCount = () => Object.values(CART).reduce((a, b) => a + b, 0);
+const cartTotal = () => items().reduce((a, [p, q]) => a + priceOf(p) * q, 0);
+function quick(no) {
+  const q = CART[no], p = byNo(no);
+  return `<button class="qa${q ? " has" : ""}" type="button" data-add="${no}" aria-label="Add ${esc(p[1] + " " + p[2])} to cart${q ? ", " + q + " in cart" : ""}">${q ? `<b>${q}</b>` : plusIcon}</button>`;
+}
+function partActs(no) {
+  const p = byNo(no), q = CART[no];
+  return (q ? `<button class="btn pri go" type="button" data-cart>${cartIcon}View cart (${cartCount()})</button>` : `<button class="btn pri go" type="button" data-add="${no}">${cartIcon}Add to cart</button>`) +
+    `<a class="btn ghost" target="_blank" rel="noopener" href="${wa(`Hi BOOSTHAUS, does the ${p[1]} ${p[2]} fit my car? My car and year: ${car ? carName() : ""}`)}">Does it fit?</a>`;
+}
+function setQty(no, q) {
+  if (q > 0) CART[no] = Math.min(99, q); else delete CART[no];
+  sent = false;
+  try { localStorage.setItem("bh_cart", JSON.stringify(CART)); } catch (e) {}
+  badge();
+  const old = document.querySelector(`#grid .pc[data-no="${no}"] .qa`);
+  if (old) old.outerHTML = quick(no);
+}
+function badge() {
+  const n = cartCount(), b = $("#cartb"), i = $("#cartn");
+  i.hidden = !n; i.textContent = n;
+  b.setAttribute("aria-label", n ? `Cart, ${n} item${n > 1 ? "s" : ""}` : "Cart, empty");
+}
+function add(no) {
+  setQty(no, (CART[no] || 0) + 1);
+  const b = $("#cartb"); b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump");
+}
+function orderMsg() {
+  const c = $("#c-car") ? $("#c-car").value.trim() : "", t = $("#c-town") ? $("#c-town").value.trim() : "";
+  return "Hi BOOSTHAUS, I would like to order:\n\n" +
+    items().map(([p, q]) => `${q} x ${p[1] === "Hoses and filters" ? "" : p[1] + " "}${p[2]}: ${money(priceOf(p) * q)}`).join("\n") +
+    `\n\nTotal: ${money(cartTotal())} (delivery not included)\nCar and year: ${c}\nDeliver to: ${t}`;
+}
+function cartList() {
+  $("#c-list").innerHTML = items().map(([p, q]) => `<li data-no="${p[0]}"><img src="img/${pad(p[0])}-s.jpg" alt="" width="72" height="60">
+    <div class="n"><span>${esc(p[1])}</span>${esc(p[2])}</div>
+    <div class="qty"><button type="button" data-q="-1" aria-label="${q === 1 ? "Remove" : "One less"}">${q === 1 ? binIcon : minusIcon}</button><b>${q}</b><button type="button" data-q="1" aria-label="One more">${plusIcon}</button></div>
+    <div class="p">${money(priceOf(p) * q)}</div></li>`).join("");
+  $("#c-total").textContent = money(cartTotal());
+  $("#c-sent").hidden = !sent;
+}
+function openCart() {
+  const d = $("#cart"), n = cartCount();
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem("bh_me") || "{}") || {}; } catch (e) {}
+  const top = `<div class="dlg cart" role="document" tabindex="-1" autofocus><div class="tools"><button class="x" type="button" data-close aria-label="Close">${xIcon}</button></div><div class="bd"><h3 id="c-name">Your cart</h3>`;
+  d.innerHTML = n ? `${top}
+      <div class="sent" id="c-sent" hidden><span>Sent it on WhatsApp? You can empty your cart.</span><button class="btn ghost sm" type="button" data-empty>Empty cart</button></div>
+      <ul class="ci" id="c-list"></ul>
+      <div class="fld"><label for="c-car">Your car and year</label><input id="c-car" autocomplete="off" maxlength="80" placeholder="BMW F30 335i, 2014" value="${esc(car ? carName() : saved.car || "")}"></div>
+      <div class="fld"><label for="c-town">Deliver to</label><input id="c-town" autocomplete="address-level2" maxlength="80" placeholder="Town or area" value="${esc(saved.town || "")}"></div>
+      <div class="sum"><span>Total</span><b id="c-total"></b></div>
+      <p class="hint">Delivery is not included. We confirm fitment and delivery with you on WhatsApp.</p>
+      <div class="acts"><a class="btn pri go" id="c-send" target="_blank" rel="noopener" href="#">${waIcon}Send order on WhatsApp</a></div></div></div>`
+    : `${top}<p class="none">Your cart is empty. Add the parts you want and send us the order in one message.</p><div class="acts"><button class="btn pri" type="button" data-close>Browse parts</button></div></div></div>`;
+  if (n) cartList();
+  show(d);
+}
+$("#cartb").addEventListener("click", openCart);
+$("#cart").addEventListener("click", e => {
+  const b = e.target.closest("button,a"); if (!b) return;
+  if (b.dataset.q) { const no = +b.closest("li").dataset.no; setQty(no, CART[no] + +b.dataset.q); if (cartCount()) cartList(); else openCart(); }
+  else if ("empty" in b.dataset) { Object.keys(CART).forEach(k => setQty(+k, 0)); openCart(); }
+  else if (b.id === "c-send") {
+    b.href = wa(orderMsg());
+    try { localStorage.setItem("bh_me", JSON.stringify({ car: $("#c-car").value.trim(), town: $("#c-town").value.trim() })); } catch (x) {}
+    sent = true; setTimeout(() => { if ($("#c-list")) cartList(); }, 800);
+  }
+});
+$("#dlg").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.add) { add(+b.dataset.add); $("#d-acts").innerHTML = partActs(+b.dataset.add); $("#d-acts button").focus({ preventScroll: true }); }
+  else if ("cart" in b.dataset) { $("#dlg").close(); openCart(); }
+  else if (b.dataset.share) share(+b.dataset.share, b);
+});
+
+/* ---------- share: /p/NUMBER is a small page with the part photo for the link preview, it opens the part here */
+async function share(no, b) {
+  const p = byNo(no), url = `${location.origin}/p/${no}`, name = `${p[1] === "Hoses and filters" ? "" : p[1] + " "}${p[2]}`;
+  if (navigator.share) {
+    try { await navigator.share({ title: `${name} · BOOSTHAUS`, url }); return; }
+    catch (e) { if (e.name === "AbortError") return; }
+  }
+  try { await navigator.clipboard.writeText(url); const t = b.querySelector("span"); t.textContent = "Link copied"; setTimeout(() => t.textContent = "Share", 2000); }
+  catch (e) { prompt("Copy this link", url); }
+}
+$("#grid").addEventListener("click", e => {
+  const a = e.target.closest(".qa"); if (a) { const no = +a.dataset.add; add(no); const f = document.querySelector(`#grid .pc[data-no="${no}"] .qa`); if (f) f.focus({ preventScroll: true }); return; }
+  const b = e.target.closest(".pc"); if (b) openPart(+b.dataset.no);
+});
 $("#pick").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   const d = b.dataset;
@@ -616,10 +763,11 @@ $("#pick").addEventListener("click", e => {
 });
 $("#q").addEventListener("input", e => { query = e.target.value.trim(); if (make || hoses) { resetCar(); picker(); } draw(); });
 $("#clear").addEventListener("click", () => { $("#q").value = ""; query = ""; draw(); $("#q").focus(); });
-$("#dlg").addEventListener("click", e => { if (e.target.id === "dlg") e.target.close(); });
 function refresh() { // new prices: redraw, and only animate what the visitor has not reached yet
   const below = id => $(id).getBoundingClientRect().top > innerHeight, g = below("#grid"), k = below("#packs");
   draw(g); packs(); if (k) reveal(".pk");
+  const o = $("#dlg").open && $("#dlg [data-share]"); if (o) $("#d-price").textContent = money(priceOf(byNo(+o.dataset.share)));
+  if ($("#cart").open && $("#c-list")) cartList();
 }
 async function loadLive() {
   try { const c = JSON.parse(localStorage.getItem("bh_live") || "null"); if (c) { LIVE = c; refresh(); } } catch (e) {}
@@ -640,6 +788,9 @@ const io = canMove && new IntersectionObserver(es => {
 }, { rootMargin: "0px 0px -6% 0px" });
 const reveal = q => { if (io) document.querySelectorAll(q).forEach(x => { x.classList.remove("in"); x.classList.add("rv"); io.observe(x); }); };
 picker(); draw(); packs(); reveal(".sec-h,.finder,.pc,.pk,.st,.faq details,.band");
+badge();
+{ const no = +new URLSearchParams(location.search).get("part"); // opened from a shared link
+  if (byNo(no)) { history.replaceState(null, "", location.pathname); openPart(no); } }
 loadLive();
 { const v = document.getElementById("heroVid");
   if (v && matchMedia("(prefers-reduced-motion: reduce)").matches) { v.removeAttribute("autoplay"); v.pause(); } }

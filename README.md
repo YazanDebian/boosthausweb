@@ -6,3 +6,4 @@ Public parts shop for BOOSTHAUS by Thebian Performance. Plain HTML, no build ste
 - Settings (WhatsApp number, app link) are at the top of the script in `index.html`.
 - Parts, prices and fitment are in the `PARTS` list in `index.html`. Live selling prices come from the Thebian app.
 - `supabase/16-website-stock.sql` is run once in Supabase (SQL Editor). It is not used by the site itself.
+- `p/` holds one small page per part, so shared links show that part's photo. After adding or renaming a part, run `node tools/share-pages.mjs`.
