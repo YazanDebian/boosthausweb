@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /supabase/
 
-Sitemap: https://boosthaus.com/sitemap.xml
+Sitemap: https://boosthaus.me/sitemap.xml
