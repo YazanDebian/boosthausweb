@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>BOOSTHAUS · Performance parts in Lebanon</title>
 <meta name="claude:search" content="Website for BOOSTHAUS, a performance car parts shop in Lebanon. Visitors find intakes, downpipes, charge pipes and intercoolers by engine or by typing their car, see prices and fitment, and order on WhatsApp. Dark black and blue storefront with product photos and stage packages.">
 <meta name="description" content="Intakes, downpipes, charge pipes and intercoolers for BMW, VW and Mercedes. Fitment checked, delivered all over Lebanon. BOOSTHAUS by Thebian Performance.">
@@ -23,7 +23,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.1.0/index.min.css">
-<style>
+<style>html{touch-action:manipulation}
 :root{
   --black:#000;--ink:#0B0D12;--panel:#0F1218;--card:#14181F;--line:#232934;--line2:#1A1F28;
   --text:#F5F7FA;--mute:#A3ACBA;--mute2:#7C8696;
@@ -842,6 +842,10 @@ badge();
 { const no = +new URLSearchParams(location.search).get("part"); // opened from a shared link
   if (byNo(no)) { history.replaceState(null, "", location.pathname); openPart(no); } }
 loadLive();
+{ let lastTap = 0;   // iPhone: no double-tap zoom on text and empty space
+  document.addEventListener("touchend", e => { const now = Date.now();
+    if (now - lastTap < 320 && !e.target.closest("input,textarea,select,button,a,label,summary")) e.preventDefault();
+    lastTap = now; }, { passive: false }); }
 { const v = document.getElementById("heroVid");
   if (v && matchMedia("(prefers-reduced-motion: reduce)").matches) { v.removeAttribute("autoplay"); v.pause(); } }
 { const fab = document.querySelector(".fab"), hero = document.querySelector(".hero");
