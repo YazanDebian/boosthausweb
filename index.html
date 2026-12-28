@@ -96,7 +96,18 @@ h2{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.035em;font-w
 .sec-h p{color:var(--mute);margin:8px 0 0;max-width:560px}
 
 /* finder */
-.finder{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:22px}
+.finder{background:var(--panel);border:1px solid var(--line);border-radius:16px;margin-bottom:16px;transition:border-color .2s}
+.finder.open{border-color:#5C93FF73}
+.ftop{display:flex;align-items:center}
+.ftog{flex:1;min-width:0;display:flex;align-items:center;gap:12px;height:56px;padding:0 18px;border:0;background:none;color:#fff;font:600 16px var(--font);text-align:left;cursor:pointer;border-radius:16px;touch-action:manipulation}
+.ftog span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ftog svg{width:20px;height:20px;color:var(--blue-t);flex:0 0 auto}
+.ftog .chev{transition:transform .25s}.finder.open .chev{transform:rotate(180deg)}
+.fclr{height:44px;margin-right:6px;padding:0 12px;border:0;border-radius:12px;background:none;color:var(--blue-t);font:600 14.5px var(--font);cursor:pointer;white-space:nowrap}
+.fbody{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .28s cubic-bezier(.2,.7,.2,1),visibility .28s}
+.finder.open .fbody{grid-template-rows:1fr;visibility:visible}
+.fin{overflow:hidden;min-height:0;padding:0 18px}
+.fin::after{content:"";display:block;height:18px}
 .search{position:relative}
 .search svg{position:absolute;left:18px;top:50%;width:20px;height:20px;transform:translateY(-50%);color:var(--mute2)}
 .search input{width:100%;height:56px;border-radius:14px;border:1px solid var(--line);background:var(--black);color:#fff;font:500 16.5px var(--font);padding:0 48px 0 50px;outline:none;transition:border-color .15s}
@@ -128,7 +139,7 @@ h2{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.035em;font-w
 .status.out{color:var(--mute2)}
 .warr{display:flex;gap:8px;align-items:center;color:var(--mute);font-size:13.5px;margin-top:12px}
 .warr svg{width:16px;height:16px;color:var(--blue-t)}
-@media(max-width:760px){.opts,.opts.c3{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.finder{padding:14px}.carbar .btn{flex:1}}
+@media(max-width:760px){.opts,.opts.c3{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fin{padding:0 14px}.carbar .btn{flex:1}}
 /* motion: things rise in as you reach them, photos settle from a slight zoom */
 .rv{opacity:0}
 .rv.in{opacity:1;animation:rise .6s cubic-bezier(.2,.7,.2,1) var(--d,0s) backwards}
@@ -343,8 +354,8 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 <path transform="translate(826 0)" d="M0 0H28V62C28 74 32 78 44 78H66C78 78 82 74 82 62V0H110V66C110 90 98 100 74 100H36C12 100 0 90 0 66Z"/>
 <path transform="translate(946 0)" d="M101 0V22H40Q28 22 28 31Q28 39 39 39H70C93 39 102 47 102 65V69C102 90 90 100 68 100H0V78H63Q74 78 74 69Q74 60 63 60H33C10 60 0 53 0 35V31C0 11 12 0 35 0Z"/></g></svg></a>
     <nav class="nav" aria-label="Main">
-      <a href="#shop">Find parts</a>
       <a href="#packages">FBO packages</a>
+      <a href="#shop">Parts</a>
       <a href="#how">How to order</a>
       <a href="#faq">Questions</a>
     </nav>
@@ -362,7 +373,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
       </div>
       <div class="hero-media"><video id="heroVid" autoplay muted loop playsinline preload="auto" poster="img/hero-zoom-poster.jpg" width="1440" height="1440" aria-label="BMW engine bay showing BOOSTHAUS intake, blow-off valve, charge pipe and intercooler"><source src="img/hero-zoom-2.mp4" type="video/mp4"></video></div>
       <div class="cta">
-        <a class="btn pri" href="#shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Find parts for my car</a>
+        <a class="btn pri" href="#shop" data-find><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Find parts for my car</a>
         <a class="btn ghost wa-link" href="#" data-msg="Hi BOOSTHAUS, I want to upgrade my car. My car is: ">Talk to us on WhatsApp</a>
       </div>
     </div>
@@ -376,10 +387,22 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
     </div>
   </section>
 
-  <section class="sec" id="shop" aria-labelledby="shop-h">
+  <section class="sec" id="packages" aria-labelledby="pk-h">
     <div class="wrap">
-      <div class="sec-h"><div><h2 id="shop-h">Find parts for your car</h2><p>Tap your make and model to see what fits. Not sure? Send us your car on WhatsApp and we will tell you.</p></div></div>
-      <div class="finder">
+      <div class="sec-h"><div><h2 id="pk-h">FBO packages</h2><p>Full bolt-on sets for your engine, for less than buying the parts one by one. Tuning and installation on request.</p></div></div>
+      <div class="packs" id="packs"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="shop" aria-labelledby="shop-h" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-h"><div><h2 id="shop-h">Parts</h2></div></div>
+      <div class="finder" id="finder">
+        <div class="ftop"><button class="ftog" id="ftog" type="button" aria-expanded="false" aria-controls="fbody">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <span id="flabel">Find parts for my car</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button class="fclr" id="fclr" type="button" hidden>Show all</button></div>
+        <div class="fbody" id="fbody" inert><div class="fin">
         <div id="pick" role="group" aria-label="Pick your car"></div>
         <div class="search">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -387,17 +410,11 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
           <input id="q" type="search" autocomplete="off" placeholder="Or search by car or part">
           <button class="clear" id="clear" type="button" aria-label="Clear search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         </div>
+        </div></div>
       </div>
       <div class="carbar" id="carbar" hidden></div>
       <p class="count" id="count" aria-live="polite"></p>
       <div class="grid" id="grid"></div>
-    </div>
-  </section>
-
-  <section class="sec" id="packages" aria-labelledby="pk-h" style="padding-top:0">
-    <div class="wrap">
-      <div class="sec-h"><div><h2 id="pk-h">FBO packages</h2><p>Full bolt-on sets for your engine, for less than buying the parts one by one. Tuning and installation on request.</p></div></div>
-      <div class="packs" id="packs"></div>
     </div>
   </section>
 
@@ -633,7 +650,7 @@ function card(p) {
     <div class="bd"><div class="eng">${esc(p[1])}</div><div class="nm">${esc(p[2])}</div><div class="fit">${esc(p[4][0].replace(/^\?/, ""))}${p[4].length > 1 ? ` <span class="more">+${p[4].length - 1} more</span>` : ""}</div>${car && fitsCar(p) === 1 ? `<div class="askc">Ask us to confirm it fits your car</div>` : ""}
     <div class="ft"><span class="price">${money(priceOf(p))}</span><span class="status ${s}">${LABEL[s]}</span></div></div></button>${quick(p[0])}</div>`;
 }
-function draw(fresh) { paint(); if (fresh) reveal("#grid .pc"); }
+function draw(fresh) { paint(); finderLabel(); if (fresh) reveal("#grid .pc"); }
 function paint() {
   const list = PARTS.filter(match);
   $("#grid").innerHTML = list.length ? list.map(card).join("") :
@@ -673,6 +690,16 @@ function picker(moved) {
   el.classList.remove("step");
   if (moved) { void el.offsetWidth; el.classList.add("step"); const f = el.querySelector(".bk,.op"); if (f) f.focus({ preventScroll: true }); }
 }
+function finder(open) { // the search panel, closed until tapped
+  $("#finder").classList.toggle("open", open); $("#ftog").setAttribute("aria-expanded", open); $("#fbody").inert = !open;
+}
+function finderLabel() {
+  const on = car ? `${make} ${CARS[make][model][2][car[2]][0].replace(/,? *(\d{4} .*|\(.*)$/, "")} ${splitModel(CARS[make][model][0])[1]}`.trim() : make ? make + (model !== null ? " " + splitModel(CARS[make][model][0])[0] : "") : hoses ? "Hoses and filters" : query ? `“${query}”` : "";
+  $("#flabel").textContent = on || "Find parts for my car"; $("#fclr").hidden = !on;
+}
+$("#ftog").addEventListener("click", () => finder(!$("#finder").classList.contains("open")));
+$("#fclr").addEventListener("click", () => { resetCar(); query = ""; $("#q").value = ""; picker(); draw(true); $("#ftog").focus({ preventScroll: true }); });
+document.querySelectorAll("[data-find]").forEach(a => a.addEventListener("click", () => finder(true)));
 function resetCar() { make = model = car = null; hoses = false; }
 const packMsg = k => k.price
   ? `Hi BOOSTHAUS, I want to order the ${k.name} package (${money(k.price)}): ${k.parts.map(n => byNo(n)[2]).join("; ")}. My car and year: ${car ? carName() : ""}`
@@ -838,16 +865,18 @@ $("#pick").addEventListener("click", e => {
     if (car) { const one = CARS[make][model][2].length === 1; car = null; if (one) model = null; }
     else if (model !== null) model = null;
     else make = null;
-  } else if ("hoses" in d) { hoses = !hoses; picker(); draw(true); return; }
+  } else if ("hoses" in d) { hoses = !hoses; picker(); draw(true); if (hoses) finder(false); return; }
   else if (d.mk) { hoses = false; make = d.mk; }
   else {
     if (d.md) { model = +d.md; if (CARS[make][model][2].length === 1) car = [make, model, 0]; }
     else if (d.vr) car = [make, model, +d.vr];
   }
-  picker(true); draw(true);
-  const top = $("#pick").getBoundingClientRect().top;
-  if (top < 70) scrollBy({ top: top - 90, behavior: "smooth" });
+  picker(!car); draw(true);
+  if (car) { finder(false); $("#ftog").focus({ preventScroll: true }); } // car chosen: fold away and show its parts
+  const top = $("#finder").getBoundingClientRect().top;
+  if (top < 60) scrollBy({ top: top - 76, behavior: "smooth" });
 });
+$("#q").addEventListener("keydown", e => { if (e.key === "Enter") { e.target.blur(); finder(false); } });
 $("#q").addEventListener("input", e => { query = e.target.value.trim(); if (make || hoses) { resetCar(); picker(); } draw(); });
 $("#clear").addEventListener("click", () => { $("#q").value = ""; query = ""; draw(); $("#q").focus(); });
 function refresh() { // new prices: redraw, and only animate what the visitor has not reached yet
