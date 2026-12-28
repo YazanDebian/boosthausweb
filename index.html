@@ -209,6 +209,8 @@ h2{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.035em;font-w
 .pk .pf{color:var(--mute2);font-size:13.5px;margin-top:-6px}
 .pk .mos{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border-bottom:1px solid var(--line);aspect-ratio:3/2}
 .pk .mos button{position:relative;grid-column:span 2;border:0;padding:0;background:#000;cursor:pointer;overflow:hidden;min-height:0;min-width:0}
+.pk .mos.m1 button{grid-column:span 6;grid-row:span 2}.pk .mos.m2 button{grid-column:span 3;grid-row:span 2}
+.pk .mos.m0{display:none}
 .pk .mos.m4 button,.pk .mos.m5 button:nth-child(n+4){grid-column:span 3}
 .pk .mos.m3 button:first-child{grid-column:span 4;grid-row:span 2}
 .pk .mos button:focus-visible{outline-offset:-3px}
@@ -614,8 +616,9 @@ const CARS = {
   ]
 };
 
-// price = package price, parts only, as set in the Thebian app. Leave it out to show "Ask for package price".
-const PACKAGES = [
+// Packages come live from the Thebian app (supabase/18-website-packages.sql). This list is the fallback if the app cannot be
+// reached, and gives the "fits" line per engine. A package without a price shows "Ask for package price" until the app has one.
+const PACKAGES_BASE = [
   { id: "n55", tag: "BMW N55", name: "N55 FBO", price: 899, parts: [4, 5, 6, 7, 8], fits: "M135i, M235i, 335i, 435i, built from 07/2013" },
   { id: "b58", tag: "BMW B58 Gen 1", name: "B58 Gen 1 FBO", price: 949, parts: [12, 13, 14, 11], fits: "M140i, M240i, 340i, 440i, 2016 to 2019" },
   { id: "b48", tag: "BMW B48", name: "B48 FBO", price: 719, parts: [9, 10, 11], fits: "320i, 330i, 420i, 430i, 2016 to 2019" },
@@ -623,7 +626,7 @@ const PACKAGES = [
 ];
 /* =================================== */
 
-const $ = s => document.querySelector(s), money = n => "$" + n.toLocaleString("en-US");
+const $ = s => document.querySelector(s), money = n => "$" + n.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const pad = n => String(n).padStart(2, "0");
 let LIVE = null; // { code: { price, stock } } from the app
@@ -632,6 +635,25 @@ const priceOf = p => { const l = live(p[0]); return l && +l.price > 0 ? +l.price
 const stock = n => "in"; // every part always shows In stock
 const LABEL = { in: "In stock", soon: "Arriving soon", pre: "Pre-order" };
 const LABEL_LONG = { in: "In stock", soon: "Arriving soon, reserve now", pre: "Pre-order, reserve now" };
+let PACKAGES = PACKAGES_BASE;
+const FITS = { "BMW B58 Gen 2": "M340i, M440i, 2019 on", "BMW N20": "220i, 228i, 320i, 328i, 420i, 428i" };
+// app packages -> site packages. A part the site does not list yet still shows, by its app name.
+function usePackages(rows) {
+  if (!Array.isArray(rows)) return;
+  const used = new Set(), rank = t => { const i = PACKAGES_BASE.findIndex(b => b.tag === t); return i < 0 ? 99 : i; };
+  const list = rows.filter(k => k && k.id && k.name && Array.isArray(k.parts) && k.parts.length).map(k => {
+    const base = PACKAGES_BASE.find(b => b.tag === k.engine), id = base && !used.has(base.id) ? base.id : String(k.id);
+    used.add(id);
+    return { id, tag: k.engine || "", name: k.name, price: +k.price > 0 ? +k.price : 0, fits: base ? base.fits : FITS[k.engine] || "",
+      parts: k.parts.map(x => { const n = CODES.indexOf(x.code) + 1; return n || { name: x.name, price: +x.price || 0 }; }), qty: k.parts.map(x => +x.qty || 1) };
+  });
+  PACKAGES = list.concat(PACKAGES_BASE.filter(b => !b.price && !list.some(k => k.tag === b.tag))).sort((a, b) => rank(a.tag) - rank(b.tag));
+}
+const packParts = k => k.parts.map((x, i) => { // [part number or 0, name, quantity, unit price]
+  const p = typeof x === "number" ? byNo(x) : null, q = (k.qty && k.qty[i]) || 1;
+  return [p ? p[0] : 0, p ? p[2] : x.name, q, p ? priceOf(p) : x.price]; });
+const packNames = k => packParts(k).map(x => (x[2] > 1 ? x[2] + " x " : "") + x[1]);
+const packPic = k => { const x = packParts(k).find(y => y[0]); return x ? x[0] : 0; };
 const byNo = n => PARTS.find(p => p[0] === n);
 const packOf = id => PACKAGES.find(k => k.id === id && k.price);
 const cartItem = id => byNo(+id) || (packOf(id) && [id, packOf(id).tag, packOf(id).name + " package", packOf(id).price]); // a part number or a package id
@@ -725,19 +747,19 @@ $("#fclr").addEventListener("click", () => { resetCar(); query = ""; $("#q").val
 document.querySelectorAll("[data-find]").forEach(a => a.addEventListener("click", () => finder(true)));
 function resetCar() { make = model = car = null; hoses = false; }
 const packMsg = k => k.price
-  ? `Hi BOOSTHAUS, I want to order the ${k.name} package (${money(k.price)}): ${k.parts.map(n => byNo(n)[2]).join("; ")}. My car and year: ${car ? carName() : ""}`
-  : `Hi BOOSTHAUS, I am interested in the ${k.name} package: ${k.parts.map(n => byNo(n)[2]).join("; ")}. My car and year: ${car ? carName() : ""}`;
+  ? `Hi BOOSTHAUS, I want to order the ${k.name} package (${money(k.price)}): ${packNames(k).join("; ")}. My car and year: ${car ? carName() : ""}`
+  : `Hi BOOSTHAUS, I am interested in the ${k.name} package: ${packNames(k).join("; ")}. My car and year: ${car ? carName() : ""}`;
 function packCart(k) {
-  return CART[k.id] ? `<button class="btn pri mini cartb" type="button" data-cart aria-label="View cart, ${k.name} package added">${cartIcon}<i>${CART[k.id]}</i></button>`
-    : `<button class="btn pri mini" type="button" data-pack="${k.id}" aria-label="Add ${k.name} package to cart">${cartAdd}</button>`;
+  return CART[k.id] ? `<button class="btn pri mini cartb" type="button" data-cart aria-label="View cart, ${esc(k.name)} package added">${cartIcon}<i>${CART[k.id]}</i></button>`
+    : `<button class="btn pri mini" type="button" data-pack="${k.id}" aria-label="Add ${esc(k.name)} package to cart">${cartAdd}</button>`;
 }
 function packs() {
   const at = $("#packs").scrollLeft;
   $("#packs").innerHTML = PACKAGES.map(k => {
-    const ps = k.parts.map(byNo), tot = ps.reduce((a, p) => a + priceOf(p), 0), save = k.price ? tot - k.price : 0;
-    return `<div class="pk"><div class="mos m${ps.length}">${ps.map(p => `<button type="button" data-open="${p[0]}" aria-label="See ${esc(p[2])}"><img src="img/${pad(p[0])}-s.jpg" alt="" loading="lazy" width="480" height="400"></button>`).join("")}</div>
+    const ps = packParts(k), pics = ps.filter(x => x[0]).slice(0, 5), tot = ps.reduce((a, x) => a + x[2] * x[3], 0), save = k.price ? tot - k.price : 0;
+    return `<div class="pk"><div class="mos m${pics.length}">${pics.map(p => `<button type="button" data-open="${p[0]}" aria-label="See ${esc(p[1])}"><img src="img/${pad(p[0])}-s.jpg" alt="" loading="lazy" width="480" height="400"></button>`).join("")}</div>
       <div class="pb"><span class="tag">${esc(k.tag)}</span><h3>${esc(k.name)}</h3><div class="pf">${esc(k.fits)}</div>
-      <ul>${ps.map(p => `<li>${check}<span>${esc(p[2])}</span></li>`).join("")}</ul>
+      <ul>${packNames(k).map(n => `<li>${check}<span>${esc(n)}</span></li>`).join("")}</ul>
       <div class="tot">${k.price
         ? `<div><b>${money(k.price)}</b>${save > 0 ? `<s aria-label="${money(tot)} bought separately">${money(tot)}</s>` : ""}</div>${save > 0 ? `<em>Save ${money(save)}</em>` : ""}`
         : `<span>Parts total</span><b>${money(tot)}</b>`}</div>
@@ -753,8 +775,9 @@ function slideNow() {
 }
 function slideNav() {
   const i = slideNow(), n = PACKAGES.length;
-  if ($("#pdots").dataset.i === String(i)) return;
-  $("#pdots").dataset.i = i; $("#pnum").textContent = `${i + 1} of ${n}`;
+  const key = i + "/" + n;
+  if ($("#pdots").dataset.i === key) return;
+  $("#pdots").dataset.i = key; $("#pnum").textContent = `${i + 1} of ${n}`;
   $("#pdots").innerHTML = PACKAGES.map((_, k) => `<i${k === i ? ' class="on"' : ""}></i>`).join("");
   $("#pprev").disabled = i === 0; $("#pnext").disabled = i === n - 1;
 }
@@ -801,6 +824,7 @@ document.querySelectorAll("dialog").forEach(d => {
 });
 
 /* ---------- cart: kept on the visitor's phone, sent to you as one WhatsApp message */
+try { usePackages(JSON.parse(localStorage.getItem("bh_packs") || "null")); } catch (e) {} // last known, until the app answers
 let CART = {}, sent = false; // { part number or package id: quantity }
 try { const c = JSON.parse(localStorage.getItem("bh_cart") || "{}"); for (const k in c) if (cartItem(k) && c[k] > 0) CART[k] = Math.min(99, Math.floor(c[k])) || 1; } catch (e) {}
 const items = () => Object.keys(CART).map(k => [cartItem(k), CART[k]]);
@@ -839,11 +863,11 @@ function add(no) {
 function orderMsg() {
   const c = $("#c-car") ? $("#c-car").value.trim() : "", t = $("#c-town") ? $("#c-town").value.trim() : "";
   return "Hi BOOSTHAUS, I would like to order:\n\n" +
-    items().map(([p, q]) => `${q} x ${p[1] === "Hoses and filters" || packOf(p[0]) ? "" : p[1] + " "}${p[2]}: ${money(priceOf(p) * q)}${packOf(p[0]) ? "\n   (" + packOf(p[0]).parts.map(n => byNo(n)[2]).join("; ") + ")" : ""}`).join("\n") +
+    items().map(([p, q]) => `${q} x ${p[1] === "Hoses and filters" || packOf(p[0]) ? "" : p[1] + " "}${p[2]}: ${money(priceOf(p) * q)}${packOf(p[0]) ? "\n   (" + packNames(packOf(p[0])).join("; ") + ")" : ""}`).join("\n") +
     `\n\nTotal: ${money(cartTotal())} (delivery not included)\nCar and year: ${c}\nDeliver to: ${t}`;
 }
 function cartList() {
-  $("#c-list").innerHTML = items().map(([p, q]) => `<li data-no="${p[0]}"><img src="img/${pad(packOf(p[0]) ? packOf(p[0]).parts[0] : p[0])}-s.jpg" alt="" width="72" height="60">
+  $("#c-list").innerHTML = items().map(([p, q]) => `<li data-no="${p[0]}"><img src="img/${pad(packOf(p[0]) ? packPic(packOf(p[0])) : p[0])}-s.jpg" alt="" width="72" height="60">
     <div class="n"><span>${esc(p[1])}</span>${esc(p[2])}${packOf(p[0]) ? `<small>${packOf(p[0]).parts.length} parts</small>` : ""}</div>
     <div class="qty"><button type="button" data-q="-1" aria-label="${q === 1 ? "Remove" : "One less"}">${q === 1 ? binIcon : minusIcon}</button><b>${q}</b><button type="button" data-q="1" aria-label="One more">${plusIcon}</button></div>
     <div class="p">${money(priceOf(p) * q)}</div></li>`).join("");
@@ -922,21 +946,41 @@ $("#q").addEventListener("input", e => { query = e.target.value.trim(); if (make
 $("#clear").addEventListener("click", () => { $("#q").value = ""; query = ""; draw(); $("#q").focus(); });
 function refresh() { // new prices: redraw, and only animate what the visitor has not reached yet
   const below = id => $(id).getBoundingClientRect().top > innerHeight, g = below("#grid"), k = below("#packs");
-  draw(g); packs();
+  draw(g); packs(); slideNav();
+  for (const k in CART) if (!cartItem(k)) setQty(k, 0); // a package removed in the app
+ 
   const o = $("#dlg").open && $("#dlg [data-share]"); if (o) $("#d-price").textContent = money(priceOf(byNo(+o.dataset.share)));
   if ($("#cart").open && $("#c-list")) cartList();
 }
-async function loadLive() {
-  try { const c = JSON.parse(localStorage.getItem("bh_live") || "null"); if (c) { LIVE = c; refresh(); } } catch (e) {}
-  try {
-    const r = await fetch(APP_URL + "/rest/v1/rpc/boosthaus_stock", { method: "POST", headers: { apikey: APP_KEY, Authorization: "Bearer " + APP_KEY, "Content-Type": "application/json" }, body: "{}" });
-    if (!r.ok) return;
-    const rows = await r.json(), map = {};
-    for (const x of rows) if (x && x.code) map[x.code] = { price: x.price, stock: x.stock };
-    LIVE = map; refresh();
-    try { localStorage.setItem("bh_live", JSON.stringify(map)); } catch (e) {}
-  } catch (e) { /* app not reachable: keep catalogue prices */ }
+async function ask(fn) { // read-only questions to the app
+  const r = await fetch(APP_URL + "/rest/v1/rpc/" + fn, { method: "POST", headers: { apikey: APP_KEY, Authorization: "Bearer " + APP_KEY, "Content-Type": "application/json" }, body: "{}" });
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
 }
+let lastLive = 0;
+const seenLive = {};
+function keep(key, data) { // true when something changed since the last answer
+  const t = JSON.stringify(data); if (seenLive[key] === t) return false;
+  seenLive[key] = t; try { localStorage.setItem(key, t); } catch (e) {}
+  return true;
+}
+async function loadLive() {
+  if (!lastLive) try { const t = localStorage.getItem("bh_live"), c = JSON.parse(t || "null"); if (c) { LIVE = c; seenLive.bh_live = t; refresh(); } seenLive.bh_packs = localStorage.getItem("bh_packs"); } catch (e) {}
+  lastLive = Date.now();
+  const [st, pk] = await Promise.allSettled([ask("boosthaus_stock"), ask("boosthaus_packages")]);
+  let changed = false;
+  if (st.status === "fulfilled" && Array.isArray(st.value)) {
+    const map = {};
+    for (const x of st.value.sort((a, b) => a.code < b.code ? -1 : 1)) if (x && x.code) map[x.code] = { price: x.price };
+    LIVE = map; changed = keep("bh_live", map);
+  }
+  if (pk.status === "fulfilled" && Array.isArray(pk.value)) {
+    const rows = pk.value.sort((a, b) => a.id < b.id ? -1 : 1);
+    if (keep("bh_packs", rows)) { usePackages(rows); changed = true; }
+  }
+  if (changed) refresh(); // app not reachable: keep the last known prices
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - lastLive > 30000) loadLive(); }); // coming back to the page
 /* reveal on scroll. No observer or reduced motion: everything is simply visible. */
 const canMove = "IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches;
 const io = canMove && new IntersectionObserver(es => {
