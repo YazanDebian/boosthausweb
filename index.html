@@ -167,14 +167,29 @@ h2{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.035em;font-w
 
 /* packages */
 .packs{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.pk{background:linear-gradient(180deg,#0c1220,#0a0d13);border:1px solid var(--line);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.pk{background:linear-gradient(180deg,#0c1220,#0a0d13);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
 .pk .tag{align-self:flex-start;background:#0057ff1f;color:var(--blue-t);border:1px solid #0057ff55;border-radius:100px;padding:4px 10px;font-size:12px;font-weight:700;letter-spacing:.05em}
 .pk h3{margin:0;font-size:23px;font-weight:800;letter-spacing:-.03em}
 .pk ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;color:var(--mute);font-size:14.5px}
 .pk li{display:flex;gap:9px;align-items:flex-start}
 .pk li svg{width:16px;height:16px;color:var(--blue-t);flex:0 0 auto;margin-top:3px}
-.pk .tot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;color:var(--mute2);font-size:13.5px}
-.pk .tot b{color:#fff;font-size:20px}
+.pk .pb{padding:18px 20px 20px;display:flex;flex-direction:column;gap:12px;flex:1}
+.pk .pf{color:var(--mute2);font-size:13.5px;margin-top:-6px}
+.pk .mos{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border-bottom:1px solid var(--line);aspect-ratio:3/2}
+.pk .mos button{position:relative;grid-column:span 2;border:0;padding:0;background:#000;cursor:pointer;overflow:hidden;min-height:0;min-width:0}
+.pk .mos.m4 button,.pk .mos.m5 button:nth-child(n+4){grid-column:span 3}
+.pk .mos.m3 button:first-child{grid-column:span 4;grid-row:span 2}
+.pk .mos button:focus-visible{outline-offset:-3px}
+.pk .mos img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;transition:transform .3s}
+@media(hover:hover){.pk .mos button:hover img{transform:scale(1.05)}}
+.pk .tot{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--mute2);font-size:13.5px;min-height:52px}
+.pk .tot b{color:#fff;font-size:25px;font-weight:800;letter-spacing:-.02em}
+.pk .tot s{color:var(--mute2);font-size:15px;margin-left:9px}
+.pk .tot em{font-style:normal;font-weight:700;font-size:13px;color:#fff;background:#0057ff33;border:1px solid #5C93FF73;border-radius:100px;padding:5px 11px;white-space:nowrap}
+.pk .pa{display:flex;gap:8px}.pk .pa .btn{flex:1;padding:0 10px;white-space:nowrap}
+@media(min-width:1181px){.pk .pa .btn{font-size:14px;gap:5px;padding:0 6px;min-width:0}}
+.pk .pa .mini{flex:0 0 48px;padding:0}.pk .pa .mini svg{width:22px;height:22px;color:var(--blue-t)}
+.ci .n small{color:var(--mute);font-weight:500;font-size:13px;margin-left:7px}
 
 /* steps */
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:s}
@@ -278,7 +293,8 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 /* floating WhatsApp on phones */
 .fab{display:none}
 
-@media(max-width:1080px){.grid,.packs{grid-template-columns:repeat(3,1fr)}.steps{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:1180px){.packs{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:1080px){.grid{grid-template-columns:repeat(3,1fr)}.steps{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:860px){
   .nav{display:none}
   .hdr .wrap{height:60px}.logo{width:148px}.hdr .cartb{margin-left:auto}.hdr .wrap{gap:8px}.cart .acts .btn{flex:1}
@@ -328,7 +344,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 <path transform="translate(946 0)" d="M101 0V22H40Q28 22 28 31Q28 39 39 39H70C93 39 102 47 102 65V69C102 90 90 100 68 100H0V78H63Q74 78 74 69Q74 60 63 60H33C10 60 0 53 0 35V31C0 11 12 0 35 0Z"/></g></svg></a>
     <nav class="nav" aria-label="Main">
       <a href="#shop">Find parts</a>
-      <a href="#packages">Stage packages</a>
+      <a href="#packages">FBO packages</a>
       <a href="#how">How to order</a>
       <a href="#faq">Questions</a>
     </nav>
@@ -380,7 +396,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 
   <section class="sec" id="packages" aria-labelledby="pk-h" style="padding-top:0">
     <div class="wrap">
-      <div class="sec-h"><div><h2 id="pk-h">Stage packages</h2><p>The full bolt-on set for your engine, fitted and tuned to work together. Ask us for the package price with tuning.</p></div></div>
+      <div class="sec-h"><div><h2 id="pk-h">FBO packages</h2><p>Full bolt-on sets for your engine, for less than buying the parts one by one. Tuning and installation on request.</p></div></div>
       <div class="packs" id="packs"></div>
     </div>
   </section>
@@ -558,11 +574,12 @@ const CARS = {
   ]
 };
 
+// price = package price, parts only, as set in the Thebian app. Leave it out to show "Ask for package price".
 const PACKAGES = [
-  { tag: "BMW N55", name: "N55 Stage 2", parts: [4, 5, 6, 7], fits: "M135i, M235i, 335i, 435i" },
-  { tag: "BMW B58", name: "B58 Stage 2", parts: [12, 13, 14, 11], fits: "M140i, M240i, 340i, 440i" },
-  { tag: "BMW B48", name: "B48 Stage 2", parts: [9, 10, 11], fits: "320i, 330i, 420i, 430i" },
-  { tag: "BMW N54", name: "N54 Cooling", parts: [1, 2, 3], fits: "135i, 335i" }
+  { id: "n55", tag: "BMW N55", name: "N55 FBO", price: 899, parts: [4, 5, 6, 7, 8], fits: "M135i, M235i, 335i, 435i, built from 07/2013" },
+  { id: "b58", tag: "BMW B58 Gen 1", name: "B58 Gen 1 FBO", price: 949, parts: [12, 13, 14, 11], fits: "M140i, M240i, 340i, 440i, 2016 to 2019" },
+  { id: "b48", tag: "BMW B48", name: "B48 FBO", price: 719, parts: [9, 10, 11], fits: "320i, 330i, 420i, 430i, 2016 to 2019" },
+  { id: "n54", tag: "BMW N54", name: "N54 Cooling", parts: [1, 2, 3], fits: "135i, 335i" }
 ];
 /* =================================== */
 
@@ -576,6 +593,8 @@ const stock = n => "in"; // every part always shows In stock
 const LABEL = { in: "In stock", soon: "Arriving soon", pre: "Pre-order" };
 const LABEL_LONG = { in: "In stock", soon: "Arriving soon, reserve now", pre: "Pre-order, reserve now" };
 const byNo = n => PARTS.find(p => p[0] === n);
+const packOf = id => PACKAGES.find(k => k.id === id && k.price);
+const cartItem = id => byNo(+id) || (packOf(id) && [id, packOf(id).tag, packOf(id).name + " package", packOf(id).price]); // a part number or a package id
 const wa = msg => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
 const check = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 const qIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6M12 17h.01"/></svg>';
@@ -655,16 +674,32 @@ function picker(moved) {
   if (moved) { void el.offsetWidth; el.classList.add("step"); const f = el.querySelector(".bk,.op"); if (f) f.focus({ preventScroll: true }); }
 }
 function resetCar() { make = model = car = null; hoses = false; }
+const packMsg = k => k.price
+  ? `Hi BOOSTHAUS, I want to order the ${k.name} package (${money(k.price)}): ${k.parts.map(n => byNo(n)[2]).join("; ")}. My car and year: ${car ? carName() : ""}`
+  : `Hi BOOSTHAUS, I am interested in the ${k.name} package: ${k.parts.map(n => byNo(n)[2]).join("; ")}. My car and year: ${car ? carName() : ""}`;
+function packCart(k) {
+  return CART[k.id] ? `<button class="btn pri mini cartb" type="button" data-cart aria-label="View cart, ${k.name} package added">${cartIcon}<i>${CART[k.id]}</i></button>`
+    : `<button class="btn pri mini" type="button" data-pack="${k.id}" aria-label="Add ${k.name} package to cart">${cartAdd}</button>`;
+}
 function packs() {
   $("#packs").innerHTML = PACKAGES.map(k => {
-    const ps = k.parts.map(byNo), tot = ps.reduce((a, p) => a + priceOf(p), 0);
-    const msg = `Hi BOOSTHAUS, I am interested in the ${k.name} package (${ps.map(p => p[2]).join(", ")}). My car is: `;
-    return `<div class="pk"><span class="tag">${esc(k.tag)}</span><h3>${esc(k.name)}</h3><div style="color:var(--mute2);font-size:13.5px">${esc(k.fits)}</div>
-      <ul>${ps.map(p => `<li>${check}<span>${esc(p[2])}</span></li>`).join("")}<li>${check}<span>Tuning map to match</span></li></ul>
-      <div class="tot"><span>Parts total</span><b>${money(tot)}</b></div>
-      <a class="btn pri sm" target="_blank" rel="noopener" href="${wa(msg)}">${waIcon}Ask for package price</a></div>`;
+    const ps = k.parts.map(byNo), tot = ps.reduce((a, p) => a + priceOf(p), 0), save = k.price ? tot - k.price : 0;
+    return `<div class="pk"><div class="mos m${ps.length}">${ps.map(p => `<button type="button" data-open="${p[0]}" aria-label="See ${esc(p[2])}"><img src="img/${pad(p[0])}-s.jpg" alt="" loading="lazy" width="480" height="400"></button>`).join("")}</div>
+      <div class="pb"><span class="tag">${esc(k.tag)}</span><h3>${esc(k.name)}</h3><div class="pf">${esc(k.fits)}</div>
+      <ul>${ps.map(p => `<li>${check}<span>${esc(p[2])}</span></li>`).join("")}</ul>
+      <div class="tot">${k.price
+        ? `<div><b>${money(k.price)}</b>${save > 0 ? `<s aria-label="${money(tot)} bought separately">${money(tot)}</s>` : ""}</div>${save > 0 ? `<em>Save ${money(save)}</em>` : ""}`
+        : `<span>Parts total</span><b>${money(tot)}</b>`}</div>
+      <div class="pa"><a class="btn pri${k.price ? " go" : ""}" data-pkmsg="${k.id}" target="_blank" rel="noopener" href="${wa(packMsg(k))}">${waIcon}${k.price ? "Order on WhatsApp" : "Ask for package price"}</a>${k.price ? packCart(k) : ""}</div></div></div>`;
   }).join("");
 }
+$("#packs").addEventListener("click", e => {
+  const b = e.target.closest("button,a"); if (!b) return;
+  if (b.dataset.open) openPart(+b.dataset.open);
+  else if (b.dataset.pack) { const id = b.dataset.pack; add(id); const f = $(`#packs [data-pkmsg="${id}"] + button`); if (f) f.focus({ preventScroll: true }); }
+  else if ("cart" in b.dataset) openCart();
+  else if (b.dataset.pkmsg) b.href = wa(packMsg(PACKAGES.find(k => k.id === b.dataset.pkmsg))); // picks up the car chosen above
+});
 function openPart(no) {
   const p = byNo(no), s = stock(no), d = $("#dlg");
   d.innerHTML = `<div class="dlg" role="document" tabindex="-1" autofocus>
@@ -698,9 +733,9 @@ document.querySelectorAll("dialog").forEach(d => {
 });
 
 /* ---------- cart: kept on the visitor's phone, sent to you as one WhatsApp message */
-let CART = {}, sent = false; // { part number: quantity }
-try { const c = JSON.parse(localStorage.getItem("bh_cart") || "{}"); for (const k in c) if (byNo(+k) && c[k] > 0) CART[k] = Math.min(99, Math.floor(c[k])) || 1; } catch (e) {}
-const items = () => Object.keys(CART).map(k => [byNo(+k), CART[k]]);
+let CART = {}, sent = false; // { part number or package id: quantity }
+try { const c = JSON.parse(localStorage.getItem("bh_cart") || "{}"); for (const k in c) if (cartItem(k) && c[k] > 0) CART[k] = Math.min(99, Math.floor(c[k])) || 1; } catch (e) {}
+const items = () => Object.keys(CART).map(k => [cartItem(k), CART[k]]);
 const cartCount = () => Object.values(CART).reduce((a, b) => a + b, 0);
 const cartTotal = () => items().reduce((a, [p, q]) => a + priceOf(p) * q, 0);
 function quick(no) {
@@ -720,7 +755,9 @@ function setQty(no, q) {
   try { localStorage.setItem("bh_cart", JSON.stringify(CART)); } catch (e) {}
   badge();
   const old = document.querySelector(`#grid .pc[data-no="${no}"] .qa`);
-  if (old) old.outerHTML = quick(no);
+  if (old) old.outerHTML = quick(+no);
+  const k = packOf(no), pb = k && $(`#packs [data-pkmsg="${no}"] + button`);
+  if (pb) pb.outerHTML = packCart(k);
 }
 function badge() {
   const n = cartCount(), b = $("#cartb"), i = $("#cartn");
@@ -734,12 +771,12 @@ function add(no) {
 function orderMsg() {
   const c = $("#c-car") ? $("#c-car").value.trim() : "", t = $("#c-town") ? $("#c-town").value.trim() : "";
   return "Hi BOOSTHAUS, I would like to order:\n\n" +
-    items().map(([p, q]) => `${q} x ${p[1] === "Hoses and filters" ? "" : p[1] + " "}${p[2]}: ${money(priceOf(p) * q)}`).join("\n") +
+    items().map(([p, q]) => `${q} x ${p[1] === "Hoses and filters" || packOf(p[0]) ? "" : p[1] + " "}${p[2]}: ${money(priceOf(p) * q)}${packOf(p[0]) ? "\n   (" + packOf(p[0]).parts.map(n => byNo(n)[2]).join("; ") + ")" : ""}`).join("\n") +
     `\n\nTotal: ${money(cartTotal())} (delivery not included)\nCar and year: ${c}\nDeliver to: ${t}`;
 }
 function cartList() {
-  $("#c-list").innerHTML = items().map(([p, q]) => `<li data-no="${p[0]}"><img src="img/${pad(p[0])}-s.jpg" alt="" width="72" height="60">
-    <div class="n"><span>${esc(p[1])}</span>${esc(p[2])}</div>
+  $("#c-list").innerHTML = items().map(([p, q]) => `<li data-no="${p[0]}"><img src="img/${pad(packOf(p[0]) ? packOf(p[0]).parts[0] : p[0])}-s.jpg" alt="" width="72" height="60">
+    <div class="n"><span>${esc(p[1])}</span>${esc(p[2])}${packOf(p[0]) ? `<small>${packOf(p[0]).parts.length} parts</small>` : ""}</div>
     <div class="qty"><button type="button" data-q="-1" aria-label="${q === 1 ? "Remove" : "One less"}">${q === 1 ? binIcon : minusIcon}</button><b>${q}</b><button type="button" data-q="1" aria-label="One more">${plusIcon}</button></div>
     <div class="p">${money(priceOf(p) * q)}</div></li>`).join("");
   $("#c-total").textContent = money(cartTotal());
@@ -764,8 +801,8 @@ function openCart() {
 $("#cartb").addEventListener("click", openCart);
 $("#cart").addEventListener("click", e => {
   const b = e.target.closest("button,a"); if (!b) return;
-  if (b.dataset.q) { const no = +b.closest("li").dataset.no; setQty(no, CART[no] + +b.dataset.q); if (cartCount()) cartList(); else openCart(); }
-  else if ("empty" in b.dataset) { Object.keys(CART).forEach(k => setQty(+k, 0)); openCart(); }
+  if (b.dataset.q) { const no = b.closest("li").dataset.no; setQty(no, CART[no] + +b.dataset.q); if (cartCount()) cartList(); else openCart(); }
+  else if ("empty" in b.dataset) { Object.keys(CART).forEach(k => setQty(k, 0)); openCart(); }
   else if (b.id === "c-send") {
     b.href = wa(orderMsg());
     try { localStorage.setItem("bh_me", JSON.stringify({ car: $("#c-car").value.trim(), town: $("#c-town").value.trim() })); } catch (x) {}
