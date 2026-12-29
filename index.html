@@ -170,6 +170,9 @@ h2{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.035em;font-w
 .pc .fit{color:var(--mute2);font-size:13.5px;line-height:1.4}
 .pc .ft{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:10px}
 .price{font-weight:800;font-size:19px;letter-spacing:-.01em}
+.was{color:var(--mute2);font-size:13.5px;font-weight:600;margin-left:7px}
+.pc .ft{flex-wrap:wrap;row-gap:4px}
+.lp{margin-top:7px;font-size:12px;font-weight:650;line-height:1.35;color:var(--blue-t)}
 .status{font-size:12px;font-weight:650;color:#9fe3b6;display:inline-flex;align-items:center;gap:6px}
 .status::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 .status.pre{color:#ffd27a}
@@ -624,6 +627,11 @@ const PACKAGES_BASE = [
   { id: "b48", tag: "BMW B48", name: "B48 FBO", price: 719, parts: [9, 10, 11], fits: "320i, 330i, 420i, 430i, 2016 to 2019" },
   { id: "n54", tag: "BMW N54", name: "N54 Cooling", parts: [1, 2, 3], fits: "135i, 335i" }
 ];
+// Launch prices, by part number. Shown until the end of LAUNCH_UNTIL (Beirut time); from the next day the normal
+// prices come back by themselves. A launch price only shows while it is lower than the normal price.
+const LAUNCH_UNTIL = "2027-02-28", LAUNCH_LABEL = "Launch price until 28 February";
+const LAUNCH = { 19: 439, 12: 299, 15: 299, 4: 255, 16: 255, 17: 239, 22: 249, 21: 162, 7: 299, 11: 299, 2: 255,
+  5: 195, 9: 195, 13: 195, 1: 140, 6: 140, 10: 140, 14: 140 };
 /* =================================== */
 
 const $ = s => document.querySelector(s), money = n => "$" + n.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
@@ -631,7 +639,12 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 const pad = n => String(n).padStart(2, "0");
 let LIVE = null; // { code: { price, stock } } from the app
 const live = n => LIVE && LIVE[CODES[n - 1]];
-const priceOf = p => { const l = live(p[0]); return l && +l.price > 0 ? +l.price : p[3]; };
+const normalOf = p => { const l = live(p[0]); return l && +l.price > 0 ? +l.price : p[3]; };
+const LAUNCH_END = Date.parse(LAUNCH_UNTIL + "T00:00:00+02:00") + 864e5; // midnight at the end of that day, Beirut
+const onLaunch = p => Date.now() < LAUNCH_END && LAUNCH[p[0]] > 0 && LAUNCH[p[0]] < normalOf(p);
+const priceOf = p => onLaunch(p) ? LAUNCH[p[0]] : normalOf(p);
+const was = p => onLaunch(p) ? `<s class="was" aria-label="Normal price ${money(normalOf(p))}">${money(normalOf(p))}</s>` : "";
+const launchTag = p => onLaunch(p) ? `<div class="lp">${LAUNCH_LABEL}</div>` : "";
 const stock = n => "in"; // every part always shows In stock
 const LABEL = { in: "In stock", soon: "Arriving soon", pre: "Pre-order" };
 const LABEL_LONG = { in: "In stock", soon: "Arriving soon, reserve now", pre: "Pre-order, reserve now" };
@@ -693,7 +706,7 @@ function card(p) {
   return `<div class="pc" data-no="${p[0]}"><button class="open" type="button" aria-label="${esc(p[1] + " " + p[2] + ", " + money(priceOf(p)))}">
     <div class="im"><img src="img/${pad(p[0])}-s.jpg" alt="" width="480" height="360" loading="lazy" decoding="async"></div>
     <div class="bd"><div class="eng">${esc(p[1])}</div><div class="nm">${esc(p[2])}</div><div class="fit">${esc(p[4][0].replace(/^\?/, ""))}${p[4].length > 1 ? ` <span class="more">+${p[4].length - 1} more</span>` : ""}</div>${car && fitsCar(p) === 1 ? `<div class="askc">Ask us to confirm it fits your car</div>` : ""}
-    <div class="ft"><span class="price">${money(priceOf(p))}</span><span class="status ${s}">${LABEL[s]}</span></div></div></button>${quick(p[0])}</div>`;
+    <div class="ft"><span><span class="price">${money(priceOf(p))}</span>${was(p)}</span><span class="status ${s}">${LABEL[s]}</span></div>${launchTag(p)}</div></button>${quick(p[0])}</div>`;
 }
 function draw(fresh) { paint(); finderLabel(); if (fresh) reveal("#grid .pc"); }
 function paint() {
@@ -802,7 +815,7 @@ function openPart(no) {
       <div class="fith">Fits</div><ul class="fitl">${p[4].map(f => f[0] === "?" ? `<li class="ask">${qIcon}<span>${esc(f.slice(1))} <em>Ask us to confirm</em></span></li>` : `<li>${check}<span>${esc(f)}</span></li>`).join("")}</ul>
       <a class="ask" target="_blank" rel="noopener" href="${wa(`Hi BOOSTHAUS, does the ${p[1]} ${p[2]} fit my car? My car and year: ${car ? carName() : ""}`)}">Not sure? Ask us if it fits</a>
       ${p[6] ? `<div class="note">${esc(p[6])}</div>` : ""}
-      <div class="row"><span class="price" id="d-price" style="font-size:26px">${money(priceOf(p))}</span><span class="status ${s}">${LABEL_LONG[s]}</span></div>
+      <div class="row"><span><span class="price" id="d-price" style="font-size:26px">${money(priceOf(p))}</span>${was(p)}</span><span class="status ${s}">${LABEL_LONG[s]}</span></div>${launchTag(p)}
       <div class="warr">${check}<span>One-year warranty. Returns only if the part does not work.</span></div>
       <div class="acts" id="d-acts">${partActs(no)}</div></div></div>`;
   show(d);
@@ -836,7 +849,7 @@ function quick(no) {
 }
 function partActs(no) {
   const p = byNo(no), q = CART[no], name = esc(p[1] + " " + p[2]);
-  const msg = `Hi BOOSTHAUS, I want to order: ${p[1] === "Hoses and filters" ? "" : p[1] + " "}${p[2]} (${money(priceOf(p))}). My car and year: ${car ? carName() : ""}`;
+  const msg = `Hi BOOSTHAUS, I want to order: ${p[1] === "Hoses and filters" ? "" : p[1] + " "}${p[2]} (${money(priceOf(p))}${onLaunch(p) ? ", launch price" : ""}). My car and year: ${car ? carName() : ""}`;
   return `<a class="btn pri go" target="_blank" rel="noopener" href="${wa(msg)}">${waIcon}Order on WhatsApp</a>` +
     (q ? `<button class="btn pri mini cartb" type="button" data-cart aria-label="View cart, ${cartCount()} in cart">${cartIcon}<i>${cartCount()}</i></button>`
        : `<button class="btn pri mini" type="button" data-add="${no}" aria-label="Add ${name} to cart">${cartAdd}</button>`);
