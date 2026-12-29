@@ -638,16 +638,51 @@ const PACKAGES_BASE = [
 const $ = s => document.querySelector(s), money = n => "$" + n.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const pad = n => String(n).padStart(2, "0");
+const seenLive = {}; // last answers from the app
 let LIVE = null; // { code: { price, stock } } from the app
-const live = n => LIVE && LIVE[CODES[n - 1]];
+// Parts from the app. A part added there appears here by itself, with its app name and photo; one hidden there disappears.
+const APP_SITE = "https://thebian-oils.pages.dev/", SITE_PARTS = PARTS.slice(), EXTRA = {}; // EXTRA: part number -> app row
+let APP = {};
+const keyOf = n => EXTRA[n] ? EXTRA[n].code : CODES[n - 1];
+const hashNo = t => { let h = 7; for (const c of t) h = (h * 31 + c.charCodeAt(0)) % 8999999; return 1000 + h; }; // stays the same for a part, so carts and links keep working
+const numberOf = code => { const i = CODES.indexOf(code); if (i >= 0) return i + 1; const n = hashNo(String(code)); return EXTRA[n] ? n : 0; };
+const partPic = (no, small) => { const x = EXTRA[no]; return x ? (x.photo ? new URL(x.photo, APP_SITE).href : "img/no-photo.svg") : `img/${pad(no)}${small ? "-s" : ""}.jpg`; };
+function useParts(rows) {
+  if (!Array.isArray(rows) || !rows.length) return;
+  APP = {}; for (const k in EXTRA) delete EXTRA[k];
+  for (const x of rows) if (x && x.code && x.name) APP[x.code] = x;
+  const list = SITE_PARTS.filter(p => APP[CODES[p[0] - 1]]);
+  for (const x of Object.values(APP)) {
+    if (CODES.includes(x.code) || !(+x.price > 0)) continue;
+    const eng = !x.engine || x.engine === "Other" ? "More parts" : x.engine, same = p => eng === p[1] || eng.startsWith(p[1] + " "), no = hashNo(x.code);
+    const kin = SITE_PARTS.filter(same), hose = eng === "Hoses and filters";
+    const name = x.name.toLowerCase().startsWith(eng.toLowerCase() + " ") ? x.name.slice(eng.length + 1) : x.name;
+    EXTRA[no] = x;
+    const row = [no, eng, name[0].toUpperCase() + name.slice(1), +x.price, [hose ? "Universal" : eng === "More parts" ? "?Send us your car and year" : "?" + eng], hose ? "" : kin.map(hayOf).join(" ")];
+    let at = -1; list.forEach((p, i) => { if (same(p)) at = i; });
+    list.splice(at < 0 ? list.length : at + 1, 0, row);
+  }
+  PARTS.splice(0, PARTS.length, ...list);
+}
+const live = n => APP[keyOf(n)] || (LIVE && LIVE[keyOf(n)]);
 const normalPrice = p => { const l = live(p[0]); return l && +l.price > 0 ? +l.price : p[3]; };
 // Launch prices: part number -> price. They switch off by themselves at LAUNCH_END; the app keeps the normal prices.
 const LAUNCH_END = Date.parse("2027-03-01T00:00:00+02:00"), LAUNCH_LABEL = "Launch price until 28 February";
 const LAUNCH = { 1: 140, 2: 255, 4: 255, 5: 195, 6: 140, 7: 299, 9: 195, 10: 140, 11: 299, 12: 299, 13: 195, 14: 140, 15: 299, 16: 255, 17: 239, 19: 439, 21: 162, 22: 249 };
-const onLaunch = p => Date.now() < LAUNCH_END && LAUNCH[p[0]] < normalPrice(p);
-const priceOf = p => onLaunch(p) ? LAUNCH[p[0]] : normalPrice(p);
-const priceTag = p => money(priceOf(p)) + (onLaunch(p) ? ` <s aria-label="normal price ${money(normalPrice(p))}">${money(normalPrice(p))}</s>` : "");
-const launchNote = p => onLaunch(p) ? `<div class="lp">${LAUNCH_LABEL}</div>` : "";
+// Discounts set in the app take over from this list as soon as the app sends them (supabase/22-website-parts.sql).
+const beirutDay = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Beirut" });
+function deal(p) { // [price, label, word for the order message] or null
+  const a = APP[keyOf(p[0])], n = normalPrice(p);
+  if (a && a.discounts) {
+    if (!(+a.sale > 0 && +a.sale < n) || (a.until && beirutDay() > a.until)) return null;
+    if (a.until === "2027-02-28") return [+a.sale, LAUNCH_LABEL, "launch price"];
+    return [+a.sale, a.until ? "Sale price until " + new Date(a.until + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }) : "Sale price", "sale price"];
+  }
+  return Date.now() < LAUNCH_END && LAUNCH[p[0]] < n ? [LAUNCH[p[0]], LAUNCH_LABEL, "launch price"] : null;
+}
+const priceOf = p => (deal(p) || [normalPrice(p)])[0];
+const priceTag = p => money(priceOf(p)) + (deal(p) ? ` <s aria-label="normal price ${money(normalPrice(p))}">${money(normalPrice(p))}</s>` : "");
+const launchNote = p => deal(p) ? `<div class="lp">${deal(p)[1]}</div>` : "";
 const stock = n => "in"; // every part always shows In stock
 const LABEL = { in: "In stock", soon: "Arriving soon", pre: "Pre-order" };
 const LABEL_LONG = { in: "In stock", soon: "Arriving soon, reserve now", pre: "Pre-order, reserve now" };
@@ -661,7 +696,7 @@ function usePackages(rows) {
     const base = PACKAGES_BASE.find(b => b.tag === k.engine), id = base && !used.has(base.id) ? base.id : String(k.id);
     used.add(id);
     return { id, tag: k.engine || "", name: k.name, price: +k.price > 0 ? +k.price : 0, fits: base ? base.fits : FITS[k.engine] || "",
-      parts: k.parts.map(x => { const n = CODES.indexOf(x.code) + 1; return n || { name: x.name, price: +x.price || 0 }; }), qty: k.parts.map(x => +x.qty || 1) };
+      parts: k.parts.map(x => { const n = numberOf(x.code); return n || { name: x.name, price: +x.price || 0 }; }), qty: k.parts.map(x => +x.qty || 1) };
   });
   PACKAGES = list.concat(PACKAGES_BASE.filter(b => !b.price && !list.some(k => k.tag === b.tag))).sort((a, b) => rank(a.tag) - rank(b.tag));
 }
@@ -673,9 +708,11 @@ const packPic = k => { const x = packParts(k).find(y => y[0]); return x ? x[0] :
 // parts sold in more than one colour: part number -> [name, photo]
 const COLOURS = { 31: [["Silver", "31"], ["Black", "31b"]] };
 const colourAsk = p => COLOURS[p[0]] ? `, ${COLOURS[p[0]].map(c => c[0].toLowerCase()).join(" or ")}` : "";
-const byNo = n => PARTS.find(p => p[0] === n);
+const byNo = n => PARTS.find(p => p[0] === n) || SITE_PARTS.find(p => p[0] === n); // packages can still use a hidden part
+const noEng = p => p[1] === "Hoses and filters" || p[1] === "More parts"; // left out of order messages
+const onSale = n => PARTS.some(p => p[0] === n);
 const packOf = id => PACKAGES.find(k => k.id === id && k.price);
-const cartItem = id => byNo(+id) || (packOf(id) && [id, packOf(id).tag, packOf(id).name + " package", packOf(id).price]); // a part number or a package id
+const cartItem = id => (onSale(+id) && byNo(+id)) || (packOf(id) && [id, packOf(id).tag, packOf(id).name + " package", packOf(id).price]); // a part number or a package id
 const wa = msg => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
 const check = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 const qIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6M12 17h.01"/></svg>';
@@ -710,7 +747,7 @@ function match(p) {
 function card(p) {
   const s = stock(p[0]);
   return `<div class="pc" data-no="${p[0]}"><button class="open" type="button" aria-label="${esc(p[1] + " " + p[2] + ", " + money(priceOf(p)))}">
-    <div class="im"><img src="img/${pad(p[0])}-s.jpg" alt="" width="480" height="360" loading="lazy" decoding="async"></div>
+    <div class="im"><img src="${esc(partPic(p[0], true))}" alt="" width="480" height="360" loading="lazy" decoding="async"></div>
     <div class="bd"><div class="eng">${esc(p[1])}</div><div class="nm">${esc(p[2])}</div><div class="fit">${esc(p[4][0].replace(/^\?/, ""))}${p[4].length > 1 ? ` <span class="more">+${p[4].length - 1} more</span>` : ""}</div>${car && fitsCar(p) === 1 ? `<div class="askc">Ask us to confirm it fits your car</div>` : ""}
     <div class="ft"><span class="price">${priceTag(p)}</span><span class="status ${s}">${LABEL[s]}</span></div>${launchNote(p)}</div></button>${quick(p[0])}</div>`;
 }
@@ -776,7 +813,7 @@ function packs() {
   const at = $("#packs").scrollLeft;
   $("#packs").innerHTML = PACKAGES.map(k => {
     const ps = packParts(k), pics = ps.filter(x => x[0]).slice(0, 5), tot = ps.reduce((a, x) => a + x[2] * x[3], 0), save = k.price ? tot - k.price : 0;
-    return `<div class="pk"><div class="mos m${pics.length}">${pics.map(p => `<button type="button" data-open="${p[0]}" aria-label="See ${esc(p[1])}"><img src="img/${pad(p[0])}-s.jpg" alt="" loading="lazy" width="480" height="400"></button>`).join("")}</div>
+    return `<div class="pk"><div class="mos m${pics.length}">${pics.map(p => `<button type="button" data-open="${p[0]}" aria-label="See ${esc(p[1])}"><img src="${esc(partPic(p[0], true))}" alt="" loading="lazy" width="480" height="400"></button>`).join("")}</div>
       <div class="pb"><span class="tag">${esc(k.tag)}</span><h3>${esc(k.name)}</h3><div class="pf">${esc(k.fits)}</div>
       <ul>${packNames(k).map(n => `<li>${check}<span>${esc(n)}</span></li>`).join("")}</ul>
       <div class="tot">${k.price
@@ -814,7 +851,7 @@ function openPart(no) {
   const p = byNo(no), s = stock(no), d = $("#dlg");
   d.innerHTML = `<div class="dlg" role="document" tabindex="-1" autofocus>
     <div class="tools"><button class="shr" type="button" data-share="${no}">${shareIcon}<span>Share</span></button><button class="x" type="button" data-close aria-label="Close">${xIcon}</button></div>
-    <div class="im"><img src="img/${pad(no)}.jpg" alt="${esc(p[1] + " " + p[2])}" width="960" height="720">${COLOURS[no] ? `<div class="cols">${COLOURS[no].map((c, i) => `<button type="button" data-col="${c[1]}" aria-pressed="${!i}">${c[0]}</button>`).join("")}</div>` : ""}</div>
+    <div class="im"><img src="${esc(partPic(no))}" alt="${esc(p[1] + " " + p[2])}" width="960" height="720">${COLOURS[no] ? `<div class="cols">${COLOURS[no].map((c, i) => `<button type="button" data-col="${c[1]}" aria-pressed="${!i}">${c[0]}</button>`).join("")}</div>` : ""}</div>
     <div class="bd"><div class="eng" style="color:var(--blue-t);font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">${esc(p[1])}</div>
       <h3 id="d-name">${esc(p[2])}</h3>
       ${INFO[no] ? `<p class="abt">${esc(INFO[no][0])}</p><div class="fx"><div>${gaugeIcon}<p><b>Performance</b>${esc(INFO[no][1])}</p></div><div>${soundIcon}<p><b>Sound</b>${esc(INFO[no][2])}</p></div></div>` : ""}
@@ -846,6 +883,7 @@ document.querySelectorAll("dialog").forEach(d => {
 /* ---------- cart: kept on the visitor's phone, sent to you as one WhatsApp message */
 try { usePackages(JSON.parse(localStorage.getItem("bh_packs") || "null")); } catch (e) {} // last known, until the app answers
 let CART = {}, sent = false; // { part number or package id: quantity }
+try { const t = localStorage.getItem("bh_parts"); if (t) { useParts(JSON.parse(t)); seenLive.bh_parts = t; } } catch (e) {} // last known parts, before the cart is read
 try { const c = JSON.parse(localStorage.getItem("bh_cart") || "{}"); for (const k in c) if (cartItem(k) && c[k] > 0) CART[k] = Math.min(99, Math.floor(c[k])) || 1; } catch (e) {}
 const items = () => Object.keys(CART).map(k => [cartItem(k), CART[k]]);
 const cartCount = () => Object.values(CART).reduce((a, b) => a + b, 0);
@@ -854,7 +892,7 @@ function quick(no) {
   const q = CART[no], p = byNo(no);
   return `<button class="qa${q ? " has" : ""}" type="button" data-add="${no}" aria-label="Add ${esc(p[1] + " " + p[2])} to cart${q ? ", " + q + " in cart" : ""}">${q ? `<b>${q}</b>` : plusIcon}</button>`;
 }
-const partOrder = (no, colour) => { const p = byNo(no); return wa(`Hi BOOSTHAUS, I want to order: ${p[1] === "Hoses and filters" ? "" : p[1] + " "}${p[2]}${colour ? ", " + colour : colourAsk(p)} (${onLaunch(p) ? "launch price " : ""}${money(priceOf(p))}). My car and year: ${car ? carName() : ""}`); };
+const partOrder = (no, colour) => { const p = byNo(no); return wa(`Hi BOOSTHAUS, I want to order: ${noEng(p) ? "" : p[1] + " "}${p[2]}${colour ? ", " + colour : colourAsk(p)} (${deal(p) ? deal(p)[2] + " " : ""}${money(priceOf(p))}). My car and year: ${car ? carName() : ""}`); };
 function partActs(no) {
   const p = byNo(no), q = CART[no], name = esc(p[1] + " " + p[2]);
   return `<a class="btn pri go" target="_blank" rel="noopener" href="${partOrder(no, COLOURS[no] && COLOURS[no][0][0].toLowerCase())}">${waIcon}Order on WhatsApp</a>` +
@@ -883,14 +921,14 @@ function add(no) {
 function orderMsg() {
   const c = $("#c-car") ? $("#c-car").value.trim() : "", t = $("#c-town") ? $("#c-town").value.trim() : "";
   return "Hi BOOSTHAUS, I would like to order:\n\n" +
-    items().map(([p, q]) => `${q} x ${p[1] === "Hoses and filters" || packOf(p[0]) ? "" : p[1] + " "}${p[2]}${colourAsk(p)}: ${money(priceOf(p) * q)}${onLaunch(p) ? " (launch price)" : ""}${packOf(p[0]) ? "\n   (" + packNames(packOf(p[0])).join("; ") + ")" : ""}`).join("\n") +
+    items().map(([p, q]) => `${q} x ${noEng(p) || packOf(p[0]) ? "" : p[1] + " "}${p[2]}${colourAsk(p)}: ${money(priceOf(p) * q)}${deal(p) ? ` (${deal(p)[2]})` : ""}${packOf(p[0]) ? "\n   (" + packNames(packOf(p[0])).join("; ") + ")" : ""}`).join("\n") +
     `\n\nTotal: ${money(cartTotal())} (delivery not included)\nCar and year: ${c}\nDeliver to: ${t}`;
 }
 function cartList() {
-  $("#c-list").innerHTML = items().map(([p, q]) => `<li data-no="${p[0]}"><img src="img/${pad(packOf(p[0]) ? packPic(packOf(p[0])) : p[0])}-s.jpg" alt="" width="72" height="60">
+  $("#c-list").innerHTML = items().map(([p, q]) => `<li data-no="${p[0]}"><img src="${esc(partPic(packOf(p[0]) ? packPic(packOf(p[0])) : p[0], true))}" alt="" width="72" height="60">
     <div class="n"><span>${esc(p[1])}</span>${esc(p[2])}${packOf(p[0]) ? `<small>${packOf(p[0]).parts.length} parts</small>` : ""}</div>
     <div class="qty"><button type="button" data-q="-1" aria-label="${q === 1 ? "Remove" : "One less"}">${q === 1 ? binIcon : minusIcon}</button><b>${q}</b><button type="button" data-q="1" aria-label="One more">${plusIcon}</button></div>
-    <div class="p">${money(priceOf(p) * q)}${onLaunch(p) ? `<s>${money(normalPrice(p) * q)}</s>` : ""}</div></li>`).join("");
+    <div class="p">${money(priceOf(p) * q)}${deal(p) ? `<s>${money(normalPrice(p) * q)}</s>` : ""}</div></li>`).join("");
   $("#c-total").textContent = money(cartTotal());
   $("#c-sent").hidden = !sent;
 }
@@ -935,7 +973,7 @@ $("#dlg").addEventListener("click", e => {
 
 /* ---------- share: /p/NUMBER is a small page with the part photo for the link preview, it opens the part here */
 async function share(no, b) {
-  const p = byNo(no), url = `${location.origin}/p/${no}`, name = `${p[1] === "Hoses and filters" ? "" : p[1] + " "}${p[2]}`;
+  const p = byNo(no), url = location.origin + (EXTRA[no] ? "/?part=" : "/p/") + no, name = `${noEng(p) ? "" : p[1] + " "}${p[2]}`;
   if (navigator.share) {
     try { await navigator.share({ title: `${name} · BOOSTHAUS`, url }); return; }
     catch (e) { if (e.name === "AbortError") return; }
@@ -982,8 +1020,7 @@ async function ask(fn) { // read-only questions to the app
   if (!r.ok) throw new Error(r.status);
   return r.json();
 }
-let lastLive = 0;
-const seenLive = {};
+let lastLive = 0, wanted = 0;
 function keep(key, data) { // true when something changed since the last answer
   const t = JSON.stringify(data); if (seenLive[key] === t) return false;
   seenLive[key] = t; try { localStorage.setItem(key, t); } catch (e) {}
@@ -992,17 +1029,22 @@ function keep(key, data) { // true when something changed since the last answer
 async function loadLive() {
   if (!lastLive) try { const t = localStorage.getItem("bh_live"), c = JSON.parse(t || "null"); if (c) { LIVE = c; seenLive.bh_live = t; refresh(); } seenLive.bh_packs = localStorage.getItem("bh_packs"); } catch (e) {}
   lastLive = Date.now();
-  const [st, pk] = await Promise.allSettled([ask("boosthaus_stock"), ask("boosthaus_packages")]);
+  const [st, pk, pt] = await Promise.allSettled([ask("boosthaus_stock"), ask("boosthaus_packages"), ask("boosthaus_parts")]);
   let changed = false;
   if (st.status === "fulfilled" && Array.isArray(st.value)) {
     const map = {};
     for (const x of st.value.sort((a, b) => a.code < b.code ? -1 : 1)) if (x && x.code) map[x.code] = { price: x.price };
     LIVE = map; changed = keep("bh_live", map);
   }
+  if (pt.status === "fulfilled" && Array.isArray(pt.value) && pt.value.length) {
+    const rows = pt.value.sort((a, b) => a.code < b.code ? -1 : 1);
+    if (keep("bh_parts", rows)) { useParts(rows); changed = true; delete seenLive.bh_packs; }
+  }
   if (pk.status === "fulfilled" && Array.isArray(pk.value)) {
     const rows = pk.value.sort((a, b) => a.id < b.id ? -1 : 1);
     if (keep("bh_packs", rows)) { usePackages(rows); changed = true; }
   }
+  if (wanted && onSale(wanted) && !$("dialog[open]")) { history.replaceState(null, "", location.pathname); openPart(wanted); } wanted = 0;
   if (changed) refresh(); // app not reachable: keep the last known prices
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - lastLive > 30000) loadLive(); }); // coming back to the page
@@ -1020,7 +1062,8 @@ if (canMove) { // one small nudge the first time the packages are on screen, and
 }
 badge();
 { const no = +new URLSearchParams(location.search).get("part"); // opened from a shared link
-  if (byNo(no)) { history.replaceState(null, "", location.pathname); openPart(no); } }
+  if (onSale(no)) { history.replaceState(null, "", location.pathname); openPart(no); }
+  else if (no > 999) wanted = no; } // a part added in the app: open it once the app answers
 if (Date.now() < LAUNCH_END && LAUNCH_END - Date.now() < 864e5) setTimeout(refresh, LAUNCH_END - Date.now() + 500); // page left open overnight
 loadLive();
 { let lastTap = 0;   // iPhone: no double-tap zoom on text and empty space
