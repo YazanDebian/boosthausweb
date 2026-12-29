@@ -170,6 +170,10 @@ h2{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.035em;font-w
 .pc .fit{color:var(--mute2);font-size:13.5px;line-height:1.4}
 .pc .ft{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:10px}
 .price{font-weight:800;font-size:19px;letter-spacing:-.01em}
+.price s,.ci .p s{color:var(--mute2);font-weight:500;letter-spacing:0;text-decoration-thickness:1px}
+.price s{font-size:.72em;margin-left:3px}.ci .p s{display:block;font-size:13px}
+#d-note{margin-top:-14px}#d-note:empty{display:none}
+.lp{color:var(--blue-t);font-size:12px;font-weight:650;line-height:1.35;margin-top:7px}
 .status{font-size:12px;font-weight:650;color:#9fe3b6;display:inline-flex;align-items:center;gap:6px}
 .status::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 .status.pre{color:#ffd27a}
@@ -412,7 +416,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 
   <section class="sec" id="packages" aria-labelledby="pk-h">
     <div class="wrap">
-      <div class="sec-h"><div><h2 id="pk-h">FBO packages</h2><p>Full bolt-on sets for your engine, for less than buying the parts one by one. Tuning and installation on request.</p></div></div>
+      <div class="sec-h"><div><h2 id="pk-h">FBO packages</h2><p>Full bolt-on sets for your engine, with everything in one order. Tuning and installation on request.</p></div></div>
       <div class="pnav" id="pnav"><span id="pnum" aria-live="polite"></span><div class="pdots" id="pdots" aria-hidden="true"></div>
         <button type="button" id="pprev" aria-label="Previous package"></button><button type="button" id="pnext" aria-label="Next package"></button></div>
       <div class="packs" id="packs"></div>
@@ -621,7 +625,7 @@ const CARS = {
 const PACKAGES_BASE = [
   { id: "n55", tag: "BMW N55", name: "N55 FBO", price: 899, parts: [4, 5, 6, 7, 8], fits: "M135i, M235i, 335i, 435i, built from 07/2013" },
   { id: "b58", tag: "BMW B58 Gen 1", name: "B58 Gen 1 FBO", price: 949, parts: [12, 13, 14, 11], fits: "M140i, M240i, 340i, 440i, 2016 to 2019" },
-  { id: "b48", tag: "BMW B48", name: "B48 FBO", price: 719, parts: [9, 10, 11], fits: "320i, 330i, 420i, 430i, 2016 to 2019" },
+  { id: "b48", tag: "BMW B48", name: "B48 FBO", price: 669, parts: [9, 10, 11], fits: "320i, 330i, 420i, 430i, 2016 to 2019" },
   { id: "n54", tag: "BMW N54", name: "N54 Cooling", parts: [1, 2, 3], fits: "135i, 335i" }
 ];
 /* =================================== */
@@ -631,7 +635,14 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 const pad = n => String(n).padStart(2, "0");
 let LIVE = null; // { code: { price, stock } } from the app
 const live = n => LIVE && LIVE[CODES[n - 1]];
-const priceOf = p => { const l = live(p[0]); return l && +l.price > 0 ? +l.price : p[3]; };
+const normalPrice = p => { const l = live(p[0]); return l && +l.price > 0 ? +l.price : p[3]; };
+// Launch prices: part number -> price. They switch off by themselves at LAUNCH_END; the app keeps the normal prices.
+const LAUNCH_END = Date.parse("2027-03-01T00:00:00+02:00"), LAUNCH_LABEL = "Launch price until 28 February";
+const LAUNCH = { 1: 140, 2: 255, 4: 255, 5: 195, 6: 140, 7: 299, 9: 195, 10: 140, 11: 299, 12: 299, 13: 195, 14: 140, 15: 299, 16: 255, 17: 239, 19: 439, 21: 162, 22: 249 };
+const onLaunch = p => Date.now() < LAUNCH_END && LAUNCH[p[0]] < normalPrice(p);
+const priceOf = p => onLaunch(p) ? LAUNCH[p[0]] : normalPrice(p);
+const priceTag = p => money(priceOf(p)) + (onLaunch(p) ? ` <s aria-label="normal price ${money(normalPrice(p))}">${money(normalPrice(p))}</s>` : "");
+const launchNote = p => onLaunch(p) ? `<div class="lp">${LAUNCH_LABEL}</div>` : "";
 const stock = n => "in"; // every part always shows In stock
 const LABEL = { in: "In stock", soon: "Arriving soon", pre: "Pre-order" };
 const LABEL_LONG = { in: "In stock", soon: "Arriving soon, reserve now", pre: "Pre-order, reserve now" };
@@ -693,7 +704,7 @@ function card(p) {
   return `<div class="pc" data-no="${p[0]}"><button class="open" type="button" aria-label="${esc(p[1] + " " + p[2] + ", " + money(priceOf(p)))}">
     <div class="im"><img src="img/${pad(p[0])}-s.jpg" alt="" width="480" height="360" loading="lazy" decoding="async"></div>
     <div class="bd"><div class="eng">${esc(p[1])}</div><div class="nm">${esc(p[2])}</div><div class="fit">${esc(p[4][0].replace(/^\?/, ""))}${p[4].length > 1 ? ` <span class="more">+${p[4].length - 1} more</span>` : ""}</div>${car && fitsCar(p) === 1 ? `<div class="askc">Ask us to confirm it fits your car</div>` : ""}
-    <div class="ft"><span class="price">${money(priceOf(p))}</span><span class="status ${s}">${LABEL[s]}</span></div></div></button>${quick(p[0])}</div>`;
+    <div class="ft"><span class="price">${priceTag(p)}</span><span class="status ${s}">${LABEL[s]}</span></div>${launchNote(p)}</div></button>${quick(p[0])}</div>`;
 }
 function draw(fresh) { paint(); finderLabel(); if (fresh) reveal("#grid .pc"); }
 function paint() {
@@ -802,7 +813,8 @@ function openPart(no) {
       <div class="fith">Fits</div><ul class="fitl">${p[4].map(f => f[0] === "?" ? `<li class="ask">${qIcon}<span>${esc(f.slice(1))} <em>Ask us to confirm</em></span></li>` : `<li>${check}<span>${esc(f)}</span></li>`).join("")}</ul>
       <a class="ask" target="_blank" rel="noopener" href="${wa(`Hi BOOSTHAUS, does the ${p[1]} ${p[2]} fit my car? My car and year: ${car ? carName() : ""}`)}">Not sure? Ask us if it fits</a>
       ${p[6] ? `<div class="note">${esc(p[6])}</div>` : ""}
-      <div class="row"><span class="price" id="d-price" style="font-size:26px">${money(priceOf(p))}</span><span class="status ${s}">${LABEL_LONG[s]}</span></div>
+      <div class="row"><span class="price" id="d-price" style="font-size:26px">${priceTag(p)}</span><span class="status ${s}">${LABEL_LONG[s]}</span></div>
+      <div id="d-note">${launchNote(p)}</div>
       <div class="warr">${check}<span>One-year warranty. Returns only if the part does not work.</span></div>
       <div class="acts" id="d-acts">${partActs(no)}</div></div></div>`;
   show(d);
@@ -836,7 +848,7 @@ function quick(no) {
 }
 function partActs(no) {
   const p = byNo(no), q = CART[no], name = esc(p[1] + " " + p[2]);
-  const msg = `Hi BOOSTHAUS, I want to order: ${p[1] === "Hoses and filters" ? "" : p[1] + " "}${p[2]} (${money(priceOf(p))}). My car and year: ${car ? carName() : ""}`;
+  const msg = `Hi BOOSTHAUS, I want to order: ${p[1] === "Hoses and filters" ? "" : p[1] + " "}${p[2]} (${onLaunch(p) ? "launch price " : ""}${money(priceOf(p))}). My car and year: ${car ? carName() : ""}`;
   return `<a class="btn pri go" target="_blank" rel="noopener" href="${wa(msg)}">${waIcon}Order on WhatsApp</a>` +
     (q ? `<button class="btn pri mini cartb" type="button" data-cart aria-label="View cart, ${cartCount()} in cart">${cartIcon}<i>${cartCount()}</i></button>`
        : `<button class="btn pri mini" type="button" data-add="${no}" aria-label="Add ${name} to cart">${cartAdd}</button>`);
@@ -863,14 +875,14 @@ function add(no) {
 function orderMsg() {
   const c = $("#c-car") ? $("#c-car").value.trim() : "", t = $("#c-town") ? $("#c-town").value.trim() : "";
   return "Hi BOOSTHAUS, I would like to order:\n\n" +
-    items().map(([p, q]) => `${q} x ${p[1] === "Hoses and filters" || packOf(p[0]) ? "" : p[1] + " "}${p[2]}: ${money(priceOf(p) * q)}${packOf(p[0]) ? "\n   (" + packNames(packOf(p[0])).join("; ") + ")" : ""}`).join("\n") +
+    items().map(([p, q]) => `${q} x ${p[1] === "Hoses and filters" || packOf(p[0]) ? "" : p[1] + " "}${p[2]}: ${money(priceOf(p) * q)}${onLaunch(p) ? " (launch price)" : ""}${packOf(p[0]) ? "\n   (" + packNames(packOf(p[0])).join("; ") + ")" : ""}`).join("\n") +
     `\n\nTotal: ${money(cartTotal())} (delivery not included)\nCar and year: ${c}\nDeliver to: ${t}`;
 }
 function cartList() {
   $("#c-list").innerHTML = items().map(([p, q]) => `<li data-no="${p[0]}"><img src="img/${pad(packOf(p[0]) ? packPic(packOf(p[0])) : p[0])}-s.jpg" alt="" width="72" height="60">
     <div class="n"><span>${esc(p[1])}</span>${esc(p[2])}${packOf(p[0]) ? `<small>${packOf(p[0]).parts.length} parts</small>` : ""}</div>
     <div class="qty"><button type="button" data-q="-1" aria-label="${q === 1 ? "Remove" : "One less"}">${q === 1 ? binIcon : minusIcon}</button><b>${q}</b><button type="button" data-q="1" aria-label="One more">${plusIcon}</button></div>
-    <div class="p">${money(priceOf(p) * q)}</div></li>`).join("");
+    <div class="p">${money(priceOf(p) * q)}${onLaunch(p) ? `<s>${money(normalPrice(p) * q)}</s>` : ""}</div></li>`).join("");
   $("#c-total").textContent = money(cartTotal());
   $("#c-sent").hidden = !sent;
 }
@@ -949,7 +961,7 @@ function refresh() { // new prices: redraw, and only animate what the visitor ha
   draw(g); packs(); slideNav();
   for (const k in CART) if (!cartItem(k)) setQty(k, 0); // a package removed in the app
  
-  const o = $("#dlg").open && $("#dlg [data-share]"); if (o) $("#d-price").textContent = money(priceOf(byNo(+o.dataset.share)));
+  const o = $("#dlg").open && $("#dlg [data-share]"); if (o) { const p = byNo(+o.dataset.share); $("#d-price").innerHTML = priceTag(p); $("#d-note").innerHTML = launchNote(p); }
   if ($("#cart").open && $("#c-list")) cartList();
 }
 async function ask(fn) { // read-only questions to the app
@@ -996,6 +1008,7 @@ if (canMove) { // one small nudge the first time the packages are on screen, and
 badge();
 { const no = +new URLSearchParams(location.search).get("part"); // opened from a shared link
   if (byNo(no)) { history.replaceState(null, "", location.pathname); openPart(no); } }
+if (Date.now() < LAUNCH_END && LAUNCH_END - Date.now() < 864e5) setTimeout(refresh, LAUNCH_END - Date.now() + 500); // page left open overnight
 loadLive();
 { let lastTap = 0;   // iPhone: no double-tap zoom on text and empty space
   document.addEventListener("touchend", e => { const now = Date.now();

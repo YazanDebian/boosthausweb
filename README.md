@@ -8,3 +8,4 @@ Public parts shop for BOOSTHAUS by Thebian Performance. Plain HTML, no build ste
 - `supabase/16-website-stock.sql` is run once in Supabase (SQL Editor). It is not used by the site itself.
 - `p/` holds one small page per part, so shared links show that part's photo. After adding or renaming a part, run `node tools/share-pages.mjs`.
 - Packages (name, parts, price) also come live from the app through `supabase/18-website-packages.sql`. `PACKAGES_BASE` in `index.html` is the fallback and holds the "fits" line per engine.
+- Launch prices: `LAUNCH` and `LAUNCH_END` in `index.html`. The app keeps the normal prices; the site returns to them by itself on 1 March 2027.
